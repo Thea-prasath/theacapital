@@ -93,6 +93,7 @@
   .shots figure { margin:0; flex:0 0 170px; scroll-snap-align:start; text-align:center; }
   .shots img { width:170px; height:auto; display:block; border-radius:20px; border:5px solid #14202B; box-shadow:0 8px 22px rgba(0,0,0,.14); }
   .shots figcaption { font-size:13px; color:var(--mut); margin-top:8px; line-height:1.35; }
+  .note { margin:4px 0 0; font-size:13px; color:var(--mut); font-style:italic; }
   .feats { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-top:22px; }
   .feats div { background:#F8F6F1; border-radius:14px; padding:16px; }
   .feats h4 { margin:0 0 6px; font-size:15px; color:var(--ac); }
@@ -216,7 +217,7 @@
       <a class="ov" href="#vazhi"><img class="oicon" src="images/vazhi/vazhi-icon.png" alt="Vazhi app icon"><span><b>Vazhi</b><small>Logistics &amp; local mobility</small></span></a>
       <a class="ov" href="#slick"><img class="oicon" src="images/slick/icon-512.png" alt="Slick app icon"><span><b>Slick</b><small>Recipe-first grocery delivery</small></span></a>
       <a class="ov" href="#slick-partner"><img class="oicon" src="images/partner/icon-512.png" alt="Slick Partner app icon"><span><b>Slick Partner</b><small>Shop &amp; rider app</small></span></a>
-      <a class="ov" href="#coastal"><div class="oicon lt" style="background:#1D6FA3">C</div><span><b>Coastal Company</b><small>Client project</small></span></a>
+      <a class="ov" href="#coastal"><img class="oicon" src="images/coastal/icon.png" alt="Coastal Company logo"><span><b>Coastal Company</b><small>Client project</small></span></a>
       <a class="ov" href="#vetri-rummy"><div class="oicon lt" style="background:#B4472F">V</div><span><b>The Vetri Rummy</b><small>Card game</small></span></a>
     </nav>
 
@@ -272,7 +273,7 @@
 
     <article class="app" id="coastal" style="--ac:#1D6FA3">
       <div class="ahead">
-        <div class="aicon lt" style="background:#1D6FA3">C</div>
+        <img class="aicon" src="images/coastal/icon.png" alt="Coastal Company logo">
         <div>
           <div class="kind">Client project · Fresh seafood shop, Bangalore</div>
           <h3>Coastal Company</h3>
@@ -281,6 +282,9 @@
       </div>
       <div class="meta"><span class="st live">Live on the web · Android in testing</span><span class="hi">6 languages</span><span class="hi">Restaurant pricing</span></div>
       <p class="desc">We built the app, web app and website for Coastal Company, a fresh seafood shop in Bangalore. Customers pre-book fish, prawns, crab and squid at the day’s price and pick the cut; the shop buys what is booked, cleans and weighs it, and delivers in the chosen slot. Customers pay at the door based on the real weight.</p>
+      <div class="shots"><figure><img src="images/coastal/01-choose-language.jpg" alt="Choose your language" loading="lazy" width="720" height="1502"><figcaption>Choose your language</figcaption></figure><figure><img src="images/coastal/02-login.jpg" alt="Log in with your mobile" loading="lazy" width="720" height="1502"><figcaption>Log in with your mobile</figcaption></figure><figure><img src="images/coastal/03-home-fresh-fish.jpg" alt="Fresh and frozen fish" loading="lazy" width="720" height="1502"><figcaption>Fresh and frozen fish</figcaption></figure><figure><img src="images/coastal/04-todays-fish-list.jpg" alt="Today&#x27;s fish, price per kg" loading="lazy" width="720" height="1502"><figcaption>Today&#x27;s fish, price per kg</figcaption></figure><figure><img src="images/coastal/05-delivery-location-map.jpg" alt="Pin your house on the map" loading="lazy" width="720" height="1502"><figcaption>Pin your house on the map</figcaption></figure><figure><img src="images/coastal/06-place-search.jpg" alt="Search places in Bangalore" loading="lazy" width="720" height="1502"><figcaption>Search places in Bangalore</figcaption></figure><figure><img src="images/coastal/07-cart-delivery-slot.jpg" alt="Pick day and time slot" loading="lazy" width="720" height="1502"><figcaption>Pick day and time slot</figcaption></figure><figure><img src="images/coastal/08-shop-admin-prices.jpg" alt="Shop admin: prices &amp; stock" loading="lazy" width="720" height="1502"><figcaption>Shop admin: prices &amp; stock</figcaption></figure></div>
+      <p class="note">Prices in the screenshots are sample numbers from testing.</p>
+      
       
       <div class="feats"><div><h4>Six languages</h4><p>English, Tamil, Kannada, Hindi, Telugu and Malayalam, with mobile-number OTP login.</p></div><div><h4>Pre-booking</h4><p>Today’s fish with price per kg, choice of cut, and delivery day and time slot.</p></div><div><h4>Map delivery</h4><p>Customers pin their house; the app works out the road distance and delivery charge.</p></div><div><h4>Shop admin panel</h4><p>Day’s prices and stock, cutting list, orders, and approved restaurant customers with GST pricing.</p></div></div>
       <div class="afoot"><div class="tech"><span>Flutter (Android + web)</span><span>Supabase</span><span>Firebase Auth</span><span>OpenStreetMap</span></div><div class="alinks"><a href="https://coastalcompanyindia.github.io" target="_blank" rel="noopener">Visit website →</a><a href="https://coastalcompanyindia.github.io/order/" target="_blank" rel="noopener">Order online →</a></div></div>
