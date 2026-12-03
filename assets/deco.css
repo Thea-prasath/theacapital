@@ -1,0 +1,38 @@
+/* Subtle "code editor" decoration for the light sections: faint grid, soft glows, code-glyph watermarks. */
+main section, body > section { position:relative; isolation:isolate; overflow:hidden; }
+body > section::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:
+    radial-gradient(520px 340px at 92% 6%, rgba(34,211,238,.10), transparent 70%),
+    radial-gradient(460px 320px at 4% 96%, rgba(47,107,255,.08), transparent 70%),
+    linear-gradient(rgba(47,107,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47,107,255,.06) 1px, transparent 1px);
+  background-size:auto, auto, 44px 44px, 44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 85% at 88% 0%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+          mask-image:radial-gradient(ellipse 75% 85% at 88% 0%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+}
+body > section:nth-of-type(even)::before {
+  -webkit-mask-image:radial-gradient(ellipse 75% 85% at 10% 100%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+          mask-image:radial-gradient(ellipse 75% 85% at 10% 100%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+}
+body > section::after {
+  position:absolute; z-index:-1; pointer-events:none; right:3%; top:18px;
+  font:600 clamp(90px,13vw,190px)/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:-.04em;
+  background:linear-gradient(135deg, rgba(34,211,238,.13), rgba(47,107,255,.08));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+body > section:nth-of-type(5n+1)::after { content:"</>"; }
+body > section:nth-of-type(5n+2)::after { content:"{ }"; left:2%; right:auto; top:auto; bottom:10px; }
+body > section:nth-of-type(5n+3)::after { content:"=>"; }
+body > section:nth-of-type(5n+4)::after { content:"[ ]"; left:2%; right:auto; top:auto; bottom:10px; }
+body > section:nth-of-type(5n+5)::after { content:"( )"; }
+/* cards: thin gradient accent on top, like a code-editor tab */
+.card, .plan, .add, .sv, .pill, .ov, .steps > div, details, .facts > div {
+  background-image:linear-gradient(90deg, #22D3EE, #2F6BFF); background-repeat:no-repeat; background-size:100% 3px; background-position:top;
+}
+.card, .plan, .add, .sv, .pill, .ov, .steps > div, details, .facts > div { background-color:#fff; }
+/* small code-comment label above section headings */
+.head h2::before { content:"// "; color:#2F6BFF; font:500 .62em "JetBrains Mono", monospace; vertical-align:.32em; opacity:.8; }
+.cta h2::before, .quote h2::before, .contact h2::before { content:none; }
+@media (max-width:640px) { body > section::after { font-size:84px; opacity:.8; } }
+@media print { body > section::before, body > section::after { display:none; } }
