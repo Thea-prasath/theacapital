@@ -1,0 +1,19 @@
+# Thea Capital
+
+> Thea Capital is an app, website and billing software development company based in Tamil Nadu, India, serving clients across India and worldwide. We design, build and publish Android and iPhone apps (Flutter) on the Google Play Store and Apple App Store, build business websites and online stores, and make GST billing software. Work is done in English, Tamil, Hindi and other Indian languages. Contact: admin@theacapital.in
+
+## Services and prices (launch offer)
+- [Services & pricing](https://theacapital.in/services/): Mobile apps from ₹79,999 / $1,999; websites from ₹7,999 / $199; billing software from ₹9,999 / $249; Play Store & App Store publishing from ₹2,999 / $79. Prices in ₹ exclude 18% GST.
+- [Tamil page](https://theacapital.in/ta/) and [Hindi page](https://theacapital.in/hi/)
+
+## Our work
+- [Vazhi](https://theacapital.in/work/vazhi/): parcel delivery with travellers plus auto booking, Tamil Nadu
+- [Slick](https://theacapital.in/work/slick/): recipe-first grocery delivery app
+- [Slick Partner](https://theacapital.in/work/slick-partner/): shop and delivery rider app
+- [Coastal Company](https://theacapital.in/work/coastal/): seafood pre-booking app, web app and website for a shop in Bangalore, in 6 languages
+
+## Guides
+- [How much does it cost to build an app in India?](https://theacapital.in/blog/app-development-cost-india/)
+- [How to publish an app on Google Play and the App Store](https://theacapital.in/blog/publish-app-play-store-app-store/)
+- [GST billing software features for small shops](https://theacapital.in/blog/gst-billing-software-features/)
+- [Website or app for a small business?](https://theacapital.in/blog/website-or-app-for-small-business/)
