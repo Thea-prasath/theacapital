@@ -257,6 +257,16 @@
     .hero { padding:64px 0 72px; }
     section { padding:60px 0; }
   }
+  .svc { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .sv { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:border-color .15s, transform .15s; }
+  .sv:hover { border-color:var(--blue); transform:translateY(-2px); }
+  .sk { font:500 13px "JetBrains Mono", monospace; color:var(--blue); }
+  .sv h3 { font-size:20px; margin:8px 0 6px; }
+  .sv p { margin:0 0 14px; color:var(--mut); font-size:15px; }
+  .sv b { margin-top:auto; color:var(--blue); font-size:14.5px; }
+  #services { padding-bottom:20px; }
+  @media (max-width:900px) { .svc { grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px) { .svc { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -268,7 +278,7 @@
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17233D"/><stop offset="1" stop-color="#060B15"/></linearGradient></defs><path d="M52 56 H70 L36 100 L70 144 H52 L18 100 Z" fill="url(#br)"/><path d="M82 56 H167.7 L162.5 74 H82 Z" fill="#FFFFFF"/><path d="M114.5 73 H132.5 V144 H114.5 Z" fill="#FFFFFF"/><path d="M150.0 152 H167.0 L197.0 48 H180.0 Z" fill="url(#sl)"/><path d="M202 56 H220 L254 100 L220 144 H202 L236 100 Z" fill="url(#br)"/></svg><span><b>THEA</b> CAPITAL</span></a>
     <nav class="links">
       <a href="#story">Our story</a>
-      <a href="#approach">Approach</a>
+      <a href="/services/">Services</a>
       <a href="#apps">Apps</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -282,7 +292,7 @@
     <p>Thea Capital designs, builds and runs Android and web apps — for our own town, for businesses like yours, and in the languages people actually speak.</p>
     <div class="btns">
       <a class="btn p" href="#apps">See our apps</a>
-      <a class="btn s" href="#contact">Get in touch</a>
+      <a class="btn s" href="/services/">Services &amp; pricing</a>
     </div>
   </div>
 </div>
@@ -323,6 +333,21 @@
         <h3>Respect people</h3>
         <p>No ads, no trackers, only the data a service truly needs. Fair terms for every customer and partner.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head">
+      <h2>What we build for you</h2>
+      <p>From idea to Play Store and App Store, with clear, fixed prices.</p>
+    </div>
+    <div class="svc">
+      <a class="sv" href="/services/#apps"><span class="sk">// apps</span><h3>Mobile apps</h3><p>Android and iPhone apps, published for you on the Google Play Store and Apple App Store.</p><b>See plans →</b></a>
+      <a class="sv" href="/services/#web"><span class="sk">// web</span><h3>Websites</h3><p>Fast, mobile-friendly business websites and online stores that show up on Google.</p><b>See plans →</b></a>
+      <a class="sv" href="/services/#billing"><span class="sk">// billing</span><h3>Billing software</h3><p>GST billing, stock and reports for shops and businesses, in your language.</p><b>See plans →</b></a>
+      <a class="sv" href="/services/#more"><span class="sk">// more</span><h3>Other services</h3><p>Store publishing, maintenance, UI/UX design, SEO, payments and custom software.</p><b>See all →</b></a>
     </div>
   </div>
 </section>
