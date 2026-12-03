@@ -124,4 +124,45 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
   // Any link with data-wa opens the assistant instead of navigating
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-wa]'); if (a) { e.preventDefault(); toggle(true); } });
+  /* Contact chooser: every mailto link asks "WhatsApp or Email?" */
+  var C = {
+    en: { q: 'How would you like to contact us?', wa: 'WhatsApp', em: 'Email', waS: 'Chat now · +91 91598 89998', emS: 'admin@theacapital.in', pre: 'Hi Thea Capital! I would like a quote for: ', gen: 'Hi Thea Capital! I would like to know more about your services.' },
+    ta: { q: 'எப்படித் தொடர்பு கொள்ள விரும்புகிறீர்கள்?', wa: 'WhatsApp', em: 'ஈமெயில்', waS: 'இப்போதே பேசுங்கள் · +91 91598 89998', emS: 'admin@theacapital.in', pre: 'வணக்கம் Thea Capital! இதற்கு விலை விவரம் வேண்டும்: ', gen: 'வணக்கம் Thea Capital! உங்கள் சேவைகள் பற்றி அறிய விரும்புகிறேன்.' },
+    hi: { q: 'आप हमसे कैसे संपर्क करना चाहेंगे?', wa: 'WhatsApp', em: 'ईमेल', waS: 'अभी बात करें · +91 91598 89998', emS: 'admin@theacapital.in', pre: 'नमस्ते Thea Capital! मुझे इसका कोटेशन चाहिए: ', gen: 'नमस्ते Thea Capital! मैं आपकी सेवाओं के बारे में जानना चाहता/चाहती हूँ।' }
+  };
+  var c = C[lang] || C.en;
+  var cs = document.createElement('style');
+  cs.textContent = '.tch-o{position:fixed;inset:0;z-index:10000;background:rgba(11,18,32,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px}.tch-o.open{display:flex}' +
+    '.tch{background:#fff;border-radius:20px;width:min(400px,100%);padding:26px 22px 20px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:Inter,"Noto Sans Tamil","Noto Sans Devanagari",system-ui,sans-serif;background-image:linear-gradient(90deg,#22D3EE,#2F6BFF);background-repeat:no-repeat;background-size:100% 4px;background-color:#fff}' +
+    '.tch h3{margin:0 30px 6px 0;font:700 20px Sora,"Noto Sans Tamil","Noto Sans Devanagari",sans-serif;color:#0B1220}.tch p{margin:0 0 16px;color:#5B6475;font-size:14.5px}' +
+    '.tch a.o{display:flex;align-items:center;gap:14px;text-decoration:none;border-radius:14px;padding:14px 16px;margin-bottom:10px;color:#fff;font-weight:700;font-size:17px}.tch a.o small{display:block;font-weight:500;font-size:13px;opacity:.9}' +
+    '.tch a.w{background:#25D366}.tch a.e{background:linear-gradient(90deg,#22D3EE,#2F6BFF)}.tch a.o:hover{filter:brightness(1.05)}.tch a.o svg{width:30px;height:30px;flex:none}' +
+    '.tch .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:26px;color:#5B6475;cursor:pointer}';
+  document.head.appendChild(cs);
+  var MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+  var ov = document.createElement('div'); ov.className = 'tch-o';
+  ov.innerHTML = '<div class="tch" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Close">×</button><h3>' + c.q + '</h3><p></p>' +
+    '<a class="o w" target="_blank" rel="noopener">' + ICON + '<span>' + c.wa + '<small>' + c.waS + '</small></span></a>' +
+    '<a class="o e">' + MAIL + '<span>' + c.em + '<small>' + c.emS + '</small></span></a></div>';
+  document.body.appendChild(ov);
+  var close = function () { ov.classList.remove('open'); };
+  ov.onclick = function (e) { if (e.target === ov || e.target.className === 'x') close(); };
+  ov.querySelector('a.w').addEventListener('click', function () { setTimeout(close, 300); });
+  ov.querySelector('a.e').addEventListener('click', function () { setTimeout(close, 300); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+    if (!a || a.closest('.tch')) return;
+    e.preventDefault();
+    var href = a.getAttribute('href'), subj = '';
+    var m = href.match(/[?&]subject=([^&]*)/); if (m) { try { subj = decodeURIComponent(m[1]); } catch (x) { subj = m[1]; } }
+    subj = subj.replace(/^Quote:\s*/, '').replace(/^(Quote request|விலை விவரம்).*$/, '');
+    var plan = a.closest('.plan'), price = '';
+    if (plan) { var all = plan.querySelectorAll('.price ' + (usd() ? '.us' : '.in')); if (all.length) price = all[all.length - 1].textContent.trim(); }
+    var text = subj ? c.pre + subj + (price ? ' (' + price + ')' : '') : c.gen;
+    ov.querySelector('p').textContent = subj ? subj + (price ? ' · ' + price : '') : '';
+    ov.querySelector('a.w').href = link(text);
+    ov.querySelector('a.e').href = href;
+    ov.classList.add('open');
+  });
 })();
