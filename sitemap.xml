@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://theacapital.in/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://theacapital.in/privacy/</loc>
-    <lastmod>2026-12-02</lastmod>
-  </url>
-  <url>
-    <loc>https://theacapital.in/services/</loc>
-    <lastmod>2026-12-03</lastmod>
-  </url>
+  <url><loc>https://theacapital.in/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/services/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/work/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/work/vazhi/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/work/slick/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/work/slick-partner/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/work/coastal/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/blog/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/blog/app-development-cost-india/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/blog/publish-app-play-store-app-store/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/blog/gst-billing-software-features/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/blog/website-or-app-for-small-business/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/ta/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/hi/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://theacapital.in/privacy/</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>
