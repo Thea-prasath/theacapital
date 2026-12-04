@@ -8,6 +8,7 @@
 
 ## Our work
 - [Vazhi](https://theacapital.in/work/vazhi/): parcel delivery with travellers plus auto booking, Tamil Nadu
+- [Aarva](https://theacapital.in/work/aarva/): Tamil-first South Indian diet and fitness app in English, Tamil and Hindi; data stays on the phone
 - [Slick](https://theacapital.in/work/slick/): recipe-first grocery delivery app
 - [Slick Partner](https://theacapital.in/work/slick-partner/): shop and delivery rider app
 - [Coastal Company](https://theacapital.in/work/coastal/): seafood pre-booking app, web app and website for a shop in Bangalore, in 6 languages
