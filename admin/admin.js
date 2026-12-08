@@ -355,19 +355,45 @@ function lockVault() { vault = null; clearTimeout(vaultTimer); if (group === 'Va
 async function saveVault(items) {
   let r;
   const data = await seal(items, vault.pass);
+  if (data.length > 480000) throw new Error('Not saved. The vault is full (about 250 KB in all): choose fewer or smaller files.');
   try { r = await superCall('vazhi', { action: 'vault_put', idToken: vault.idToken, version: vault.version, data }); }
   catch (e) { if (e.message === 'code_too_old') throw new Error('Not saved. The code is too old: lock the vault and open it again.'); throw e; }
   vault.version = r.version; vault.items = items;
+}
+// Files are read here in the browser and encrypted with the rest of the vault.
+function addFiles() {
+  const pick = el('input', { type: 'file', multiple: true });
+  pick.addEventListener('change', async () => {
+    try {
+      const add = [], big = [];
+      for (const f of pick.files) {
+        if (f.size > 100000) { big.push(f.name); continue; }
+        const u = new Uint8Array(await f.arrayBuffer());
+        let text = null;
+        try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(u); if (!text || text.includes(String.fromCharCode(0))) text = null; } catch (e) { text = null; }
+        add.push({ app: 'File', what: f.name, user: '', secret: text === null ? '' : text, note: '', file: text === null ? b64(u) : 'text' });
+      }
+      if (!vault) throw new Error('The vault locked itself. Open it and choose the files again.');
+      if (add.length) { await saveVault([...vault.items, ...add]); show(); }
+      toast(add.length + ' saved' + (big.length ? '. Too big (over 100 KB): ' + big.join(', ') : ''), big.length > 0);
+    } catch (e) { toast(explain(e), true); }
+  });
+  pick.click();
+}
+function saveFile(x) {
+  const url = URL.createObjectURL(new Blob([x.file === 'text' ? x.secret : un64(x.file)], { type: 'application/octet-stream' }));
+  el('a', { href: url, download: x.what }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 async function vaultPage() {
   if (!vault) return [card('Vault', el('p', {}, 'Passwords and keys. Opening it needs a new SMS code and your vault passphrase. It locks by itself after 5 minutes.'), el('p', { className: 'note' }, 'The passphrase is never sent anywhere. If you forget it, nobody can open the vault, so keep it written down at home.'), el('button', { className: 'btn p', on: { click: openVault } }, 'Open the vault'))];
   const fields = x => [{ label: 'App (Vazhi, Slick, …)', value: x.app }, { label: 'What (Supabase, Firebase, Git, …)', value: x.what }, { label: 'User name or ID', value: x.user, required: false }, { label: 'Password or key', value: x.secret, type: 'password' }, { label: 'Note', value: x.note, required: false }];
   const from = v => ({ app: v[0], what: v[1], user: v[2], secret: v[3], note: v[4] });
-  return [card('Vault', el('div', { className: 'row' }, act('Add', 'p', 'Add to the vault', '', fields({}), v => saveVault([...vault.items, from(v)])), el('button', { className: 'btn sm s', on: { click: lockVault } }, 'Lock')),
+  return [card('Vault', el('div', { className: 'row' }, act('Add', 'p', 'Add to the vault', '', fields({}), v => saveVault([...vault.items, from(v)])), el('button', { className: 'btn sm p', on: { click: addFiles } }, 'Add files'), el('button', { className: 'btn sm s', on: { click: lockVault } }, 'Lock')),
     table(['App', 'What', 'User', 'Secret', 'Note', ''], vault.items.map((x, i) => [x, i]), ([x, i]) => {
       const box = el('code', {}, '••••••••');
-      return [x.app, x.what, x.user || '—', el('div', { className: 'acts' }, box, el('button', { className: 'btn sm s', on: { click: e => { const on = box.textContent.startsWith('•'); box.textContent = on ? x.secret : '••••••••'; e.target.textContent = on ? 'Hide' : 'Show'; } } }, 'Show'), el('button', { className: 'btn sm s', on: { click: () => navigator.clipboard.writeText(x.secret).then(() => toast('Copied'), () => toast('Could not copy', true)) } }, 'Copy')), x.note || '',
-        el('div', { className: 'acts' }, act('Edit', 's', 'Edit', '', fields(x), v => saveVault(vault.items.map((y, n) => n === i ? from(v) : y))), act('Delete', 'd', 'Delete ' + x.app + ' ' + x.what + '?', '', [], () => saveVault(vault.items.filter((y, n) => n !== i))))];
+      return [x.app, x.what, x.user || '—', x.file && !x.secret ? el('button', { className: 'btn sm s', on: { click: () => saveFile(x) } }, 'Download') : el('div', { className: 'acts' }, box, x.file ? el('button', { className: 'btn sm s', on: { click: () => saveFile(x) } }, 'Download') : null, el('button', { className: 'btn sm s', on: { click: e => { const on = box.textContent.startsWith('•'); box.textContent = on ? x.secret : '••••••••'; e.target.textContent = on ? 'Hide' : 'Show'; } } }, 'Show'), el('button', { className: 'btn sm s', on: { click: () => navigator.clipboard.writeText(x.secret).then(() => toast('Copied'), () => toast('Could not copy', true)) } }, 'Copy')), x.note || '',
+        el('div', { className: 'acts' }, x.file ? null : act('Edit', 's', 'Edit', '', fields(x), v => saveVault(vault.items.map((y, n) => n === i ? from(v) : y))), act('Delete', 'd', 'Delete ' + x.app + ' ' + x.what + '?', '', [], () => saveVault(vault.items.filter((y, n) => n !== i))))];
     }, 'Nothing saved yet.'))];
 }
 async function openVault() {
