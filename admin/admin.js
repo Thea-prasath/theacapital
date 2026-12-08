@@ -4,7 +4,7 @@
 // server against the signed-in person, so this page alone shows nothing.
 const SERVERS = {
   vazhi: { name: 'Vazhi', url: 'https://nlodfjgwjmmynmzhnwjt.supabase.co', key: 'sb_publishable_wN8PUtQper7gO0-jZAvEUw_YetwJTJI' },
-  slick: { name: 'Slick', url: '', key: '' }, // filled in when Slick's server is set up
+  slick: { name: 'Slick', url: 'https://wlvlgpfbnlsommvjyszf.supabase.co', key: 'sb_publishable_p66YChba0HewY2riZWzMxA_CHtMe-P8' },
   coastal: { name: 'Coastal', url: 'https://fofvlgbyzmxgkzrhwobg.supabase.co', key: 'sb_publishable_FfOM3AbKmgYfEyZeymgqYw_JdEy7y_7' },
 };
 
