@@ -79,6 +79,7 @@ const MESSAGES = {
   not_configured: 'This app’s server is not set up yet.',
   owner_account_mismatch: 'The owner account is not set up on this app yet.',
   code_too_old: 'The code is too old. Ask for a new one.',
+  device_unknown: 'This device is not remembered any more. Open the vault again with a code.',
   second_code_needed: 'Ask for a new code.',
   changed_elsewhere: 'The vault was changed in another tab. Lock it and open it again.',
   not_allowed: 'This account is not allowed to do that.',
@@ -333,7 +334,7 @@ const GROUPS = {
 };
 
 // ---- vault: encrypted in this browser; the server only keeps scrambled text
-let vault = null, vaultTimer = 0; // { version, items, pass, idToken }
+let vault = null, vaultTimer = 0; // { version, items, pass, proof }
 const b64 = u => { let t = ''; u.forEach(c => { t += String.fromCharCode(c); }); return btoa(t); };
 const un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function vaultKey(pass, salt) {
@@ -350,14 +351,17 @@ async function unseal(text, pass) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(o.iv) }, await vaultKey(pass, un64(o.salt)), un64(o.data));
   return JSON.parse(new TextDecoder().decode(plain));
 }
-const superCall = (app, body) => http(app, '/functions/v1/super-login', body);
+const superCall = (app, body, jwt) => http(app, '/functions/v1/super-login', body, jwt);
+// A vault call is proved by a fresh SMS code, or by a remembered device plus the login.
+const vaultCall = async (proof, body) => superCall('vazhi', Object.assign({}, body, proof), proof.device ? await token('vazhi') : undefined);
+const myDevice = v => { try { if (v === undefined) return localStorage.getItem('tcDevice'); if (v) localStorage.setItem('tcDevice', v); else localStorage.removeItem('tcDevice'); } catch (e) { /* storage is off */ } return null; };
 function lockVault() { vault = null; clearTimeout(vaultTimer); if (group === 'Vault') show(); }
 async function saveVault(items) {
   let r;
   const data = await seal(items, vault.pass);
   if (data.length > 480000) throw new Error('Not saved. The vault is full (about 250 KB in all): choose fewer or smaller files.');
-  try { r = await superCall('vazhi', { action: 'vault_put', idToken: vault.idToken, version: vault.version, data }); }
-  catch (e) { if (e.message === 'code_too_old') throw new Error('Not saved. The code is too old: lock the vault and open it again.'); throw e; }
+  try { r = await vaultCall(vault.proof, { action: 'vault_put', version: vault.version, data }); }
+  catch (e) { if (['code_too_old', 'device_unknown'].includes(e.message)) throw new Error('Not saved. The code is too old: lock the vault and open it again.'); throw e; }
   vault.version = r.version; vault.items = items;
 }
 // Files are read here in the browser and encrypted with the rest of the vault.
@@ -386,10 +390,10 @@ function saveFile(x) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 async function vaultPage() {
-  if (!vault) return [card('Vault', el('p', {}, 'Passwords and keys. Opening it needs a new SMS code and your vault passphrase. It locks by itself after 5 minutes.'), el('p', { className: 'note' }, 'The passphrase is never sent anywhere. If you forget it, nobody can open the vault, so keep it written down at home.'), el('button', { className: 'btn p', on: { click: openVault } }, 'Open the vault'))];
+  if (!vault) return [card('Vault', el('p', {}, 'Passwords and keys. Opening it needs your vault passphrase, and a new SMS code unless this device is remembered. It locks by itself after 5 minutes.'), el('p', { className: 'note' }, 'The passphrase is never sent anywhere. If you forget it, nobody can open the vault, so keep it written down at home.'), el('button', { className: 'btn p', on: { click: openVault } }, 'Open the vault'))];
   const fields = x => [{ label: 'App (Vazhi, Slick, …)', value: x.app }, { label: 'What (Supabase, Firebase, Git, …)', value: x.what }, { label: 'User name or ID', value: x.user, required: false }, { label: 'Password or key', value: x.secret, type: 'password' }, { label: 'Note', value: x.note, required: false }];
   const from = v => ({ app: v[0], what: v[1], user: v[2], secret: v[3], note: v[4] });
-  return [card('Vault', el('div', { className: 'row' }, act('Add', 'p', 'Add to the vault', '', fields({}), v => saveVault([...vault.items, from(v)])), el('button', { className: 'btn sm p', on: { click: addFiles } }, 'Add files'), el('button', { className: 'btn sm s', on: { click: lockVault } }, 'Lock')),
+  return [card('Vault', el('div', { className: 'row' }, act('Add', 'p', 'Add to the vault', '', fields({}), v => saveVault([...vault.items, from(v)])), el('button', { className: 'btn sm p', on: { click: addFiles } }, 'Add files'), el('button', { className: 'btn sm s', on: { click: lockVault } }, 'Lock'), vault.proof.device ? act('Forget all devices', 's', 'Forget all remembered devices?', 'Every phone and PC then needs an SMS code again to open the vault.', [], async () => { await vaultCall(vault.proof, { action: 'devices_forget' }); myDevice(''); lockVault(); }) : null),
     table(['App', 'What', 'User', 'Secret', 'Note', ''], vault.items.map((x, i) => [x, i]), ([x, i]) => {
       const box = el('code', {}, '••••••••');
       return [x.app, x.what, x.user || '—', x.file && !x.secret ? el('button', { className: 'btn sm s', on: { click: () => saveFile(x) } }, 'Download') : el('div', { className: 'acts' }, box, x.file ? el('button', { className: 'btn sm s', on: { click: () => saveFile(x) } }, 'Download') : null, el('button', { className: 'btn sm s', on: { click: e => { const on = box.textContent.startsWith('•'); box.textContent = on ? x.secret : '••••••••'; e.target.textContent = on ? 'Hide' : 'Show'; } } }, 'Show'), el('button', { className: 'btn sm s', on: { click: () => navigator.clipboard.writeText(x.secret).then(() => toast('Copied'), () => toast('Could not copy', true)) } }, 'Copy')), x.note || '',
@@ -398,22 +402,36 @@ async function vaultPage() {
 }
 async function openVault() {
   try {
-    const n = await ask('Open the vault', 'We send a new code to your mobile.', [{ label: 'Mobile number', type: 'tel' }], 'Send code');
-    if (!n) return;
-    const check = await sendCode(n[0]);
-    const c = await ask('Enter the code', '', [{ label: 'SMS code' }, { label: 'Vault passphrase (12 letters or more)', type: 'password', min: 12 }], 'Open');
-    if (!c) return;
-    const idToken = await check(c[0]);
-    const got = await superCall('vazhi', { action: 'vault_get', idToken });
+    const PASS = { label: 'Vault passphrase (12 letters or more)', type: 'password', min: 12 };
+    let proof = null, got = null, c = null;
+    if (myDevice()) {
+      c = await ask('Open the vault', 'This device is remembered, so no SMS code is needed.', [PASS], 'Open');
+      if (!c) return;
+      proof = { device: myDevice() };
+      try { got = await vaultCall(proof, { action: 'vault_get' }); }
+      catch (e) { if (e.message !== 'device_unknown') throw e; myDevice(''); got = null; toast('This device is not remembered any more. Use a code.', true); }
+    }
+    if (!got) {
+      const n = await ask('Open the vault', 'We send a new code to your mobile.', [{ label: 'Mobile number', type: 'tel' }], 'Send code');
+      if (!n) return;
+      const check = await sendCode(n[0]);
+      c = await ask('Enter the code', '', [PASS, { label: 'SMS code' }], 'Open');
+      if (!c) return;
+      proof = { idToken: await check(c[1]) };
+      got = await vaultCall(proof, { action: 'vault_get' });
+    }
     let items = [];
     if (got.data) {
-      try { items = await unseal(got.data, c[1]); } catch (e) { throw new Error('Wrong passphrase.'); }
+      try { items = await unseal(got.data, c[0]); } catch (e) { throw new Error('Wrong passphrase.'); }
     } else {
       const again = await ask('New vault', 'Type the passphrase once more. Nobody can recover it for you.', [{ label: 'Vault passphrase', type: 'password' }], 'Make the vault');
       if (!again) return;
-      if (again[0] !== c[1]) throw new Error('The two passphrases are not the same.');
+      if (again[0] !== c[0]) throw new Error('The two passphrases are not the same.');
     }
-    vault = { version: got.version, items, pass: c[1], idToken };
+    if (proof.idToken && await ask('Remember this device?', 'For 30 days this device opens the vault with your passphrase only, without a second SMS code. Choose this only on your own phone or PC.', [], 'Remember')) {
+      try { const d = await vaultCall(proof, { action: 'device_add' }); myDevice(d.device); proof = { device: d.device }; } catch (e) { toast(explain(e), true); }
+    }
+    vault = { version: got.version, items, pass: c[0], proof };
     clearTimeout(vaultTimer); vaultTimer = setTimeout(lockVault, 5 * 60 * 1000);
     show();
   } catch (e) { toast(explain(e), true); }
