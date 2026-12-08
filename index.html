@@ -80,7 +80,7 @@
       "operatingSystem": "Android",
       "inLanguage": ["en", "ta"],
       "image": "https://theacapital.in/images/vazhi/vazhi-icon.png",
-      "screenshot": "https://theacapital.in/images/vazhi/vazhi-1-send.jpg",
+      "screenshot": "https://theacapital.in/images/vazhi/2026-12-send.jpg",
       "author": { "@id": "https://theacapital.in/#organization" },
       "publisher": { "@id": "https://theacapital.in/#organization" }
     },
@@ -95,7 +95,21 @@
       "operatingSystem": "Android",
       "inLanguage": ["en", "ta", "hi"],
       "image": "https://theacapital.in/images/aarva/icon-512.png",
-      "screenshot": "https://theacapital.in/images/aarva/01-today.jpg?v=2",
+      "screenshot": "https://theacapital.in/images/aarva/2026-12-today.jpg",
+      "author": { "@id": "https://theacapital.in/#organization" },
+      "publisher": { "@id": "https://theacapital.in/#organization" }
+    },
+    {
+      "@type": "MobileApplication",
+      "@id": "https://theacapital.in/#celestia",
+      "name": "Celestia",
+      "url": "https://theacapital.in/#celestia",
+      "description": "Vedic astrology app in Tamil, Tanglish and English: birth chart, marriage matching, Tamil calendar, muhurtham dates and vaastu. Birth details stay on the phone. For guidance only.",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Android",
+      "inLanguage": ["ta", "en"],
+      "image": "https://theacapital.in/images/celestia/icon-512.png",
+      "screenshot": "https://theacapital.in/images/celestia/2026-12-home.jpg",
       "author": { "@id": "https://theacapital.in/#organization" },
       "publisher": { "@id": "https://theacapital.in/#organization" }
     },
@@ -109,7 +123,7 @@
       "operatingSystem": "Android",
       "inLanguage": ["en", "ta"],
       "image": "https://theacapital.in/images/slick/icon-512.png?v=2",
-      "screenshot": "https://theacapital.in/images/slick/02-recipe.jpg?v=2",
+      "screenshot": "https://theacapital.in/images/slick/2026-12-recipe.jpg",
       "author": { "@id": "https://theacapital.in/#organization" },
       "publisher": { "@id": "https://theacapital.in/#organization" }
     },
@@ -123,7 +137,7 @@
       "operatingSystem": "Android",
       "inLanguage": ["en", "ta"],
       "image": "https://theacapital.in/images/partner/icon-512.png?v=2",
-      "screenshot": "https://theacapital.in/images/partner/03-shop-orders.jpg",
+      "screenshot": "https://theacapital.in/images/partner/2026-12-shop.jpg",
       "author": { "@id": "https://theacapital.in/#organization" },
       "publisher": { "@id": "https://theacapital.in/#organization" }
     },
@@ -137,7 +151,7 @@
       "operatingSystem": "Web, Android",
       "inLanguage": ["en", "ta", "kn", "hi", "te", "ml"],
       "image": "https://theacapital.in/images/coastal/icon.png",
-      "screenshot": "https://theacapital.in/images/coastal/03-home-fresh-fish.jpg",
+      "screenshot": "https://theacapital.in/images/coastal/2026-12-home.jpg",
       "author": { "@id": "https://theacapital.in/#organization" }
     }
   ]
@@ -201,7 +215,7 @@
 
   /* Apps */
   #apps { background:#EEF1F6; }
-  .overview { display:grid; grid-template-columns:repeat(5, 1fr); gap:12px; margin-bottom:36px; }
+  .overview { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:36px; }
   .ov { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; text-decoration:none; }
   .ov:hover { border-color:var(--blue); }
   .ov b { display:block; color:var(--ink); font-size:15px; line-height:1.25; }
@@ -227,6 +241,8 @@
   .shots figure { margin:0; flex:0 0 170px; scroll-snap-align:start; text-align:center; }
   .shots img { width:170px; height:auto; display:block; border-radius:20px; border:5px solid #14202B; box-shadow:0 8px 22px rgba(0,0,0,.14); }
   .shots figcaption { font-size:13px; color:var(--mut); margin-top:8px; line-height:1.35; }
+.shots.wide figure { flex:0 0 min(440px, 78vw); }
+.shots.wide img { width:100%; border-radius:12px; }
   .note { margin:4px 0 0; font-size:13px; color:var(--mut); font-style:italic; }
   .feats { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-top:22px; }
   .feats div { background:#F4F7FB; border-radius:14px; padding:16px; }
@@ -376,15 +392,18 @@
 <section id="apps">
   <div class="wrap">
     <div class="head">
-      <h2>Our apps</h2>
-      <p>Five apps built so far — our own products, and apps we build for other businesses.</p>
+      <h2>Our apps and websites</h2>
+      <p>Our own products, and the apps and websites we build for other businesses.</p>
     </div>
     <nav class="overview">
       <a class="ov" href="#vazhi"><img class="oicon" src="images/vazhi/vazhi-icon.png" alt="" width="42" height="42"><span><b>Vazhi</b><small>Logistics &amp; local mobility</small></span></a>
       <a class="ov" href="#aarva"><img class="oicon" src="images/aarva/icon-512.png" alt="" width="42" height="42"><span><b>Aarva</b><small>Diet &amp; fitness</small></span></a>
+      <a class="ov" href="#celestia"><img class="oicon" src="images/celestia/icon-512.png" alt="" width="42" height="42"><span><b>Celestia</b><small>Vedic astrology</small></span></a>
       <a class="ov" href="#slick"><img class="oicon" src="images/slick/icon-512.png?v=2" alt="" width="42" height="42"><span><b>Slick</b><small>Recipe-first grocery delivery</small></span></a>
       <a class="ov" href="#slick-partner"><img class="oicon" src="images/partner/icon-512.png?v=2" alt="" width="42" height="42"><span><b>Slick Partner</b><small>Shop &amp; rider app</small></span></a>
       <a class="ov" href="#coastal"><img class="oicon" src="images/coastal/icon.png" alt="" width="42" height="42"><span><b>Coastal Company</b><small>Client project</small></span></a>
+      <a class="ov" href="#coastal-website"><img class="oicon" src="images/coastal/icon.png" alt="" width="42" height="42"><span><b>Coastal website</b><small>Client website</small></span></a>
+      <a class="ov" href="#brammahs"><img class="oicon" src="images/brammahs/icon-512.png" alt="" width="42" height="42"><span><b>Brammahs</b><small>Client website</small></span></a>
     </nav>
 
     <article class="app" id="vazhi" style="--ac:#0E8F78">
@@ -397,11 +416,12 @@
         </div>
       </div>
       <div class="meta"><span class="st soon">Launching 1 January 2027</span><span class="hi">English + <span lang="ta">தமிழ்</span></span><span class="hi">0% driver commission</span><span class="hi">2 services in 1 app</span></div>
-      <p class="desc">Every day people travel between towns in western Tamil Nadu and back. Vazhi turns those trips into a delivery network: a sender marks pickup and drop on the map and pays a fixed price up front, and a traveller already going that way carries the parcel and earns. The same app calls a nearby auto in seconds — and drivers keep their full fare.</p>
-      <div class="shots"><figure><img src="images/vazhi/vazhi-1-send.jpg" alt="Vazhi app screenshot: Send a parcel" loading="lazy" width="720" height="1495"><figcaption>Send a parcel</figcaption></figure><figure><img src="images/vazhi/vazhi-2-send-a-parcel.jpg" alt="Vazhi app screenshot: Book on the map" loading="lazy" width="720" height="1495"><figcaption>Book on the map</figcaption></figure><figure><img src="images/vazhi/vazhi-3-carry.jpg" alt="Vazhi app screenshot: Carry &amp; earn" loading="lazy" width="720" height="1495"><figcaption>Carry &amp; earn</figcaption></figure><figure><img src="images/vazhi/vazhi-4-auto.jpg" alt="Vazhi app screenshot: Book an auto" loading="lazy" width="720" height="1495"><figcaption>Book an auto</figcaption></figure><figure><img src="images/vazhi/vazhi-5-drive-an-auto.jpg" alt="Vazhi app screenshot: Driver mode" loading="lazy" width="720" height="1495"><figcaption>Driver mode</figcaption></figure><figure><img src="images/vazhi/vazhi-6-my-rides.jpg" alt="Vazhi app screenshot: My rides" loading="lazy" width="720" height="1495"><figcaption>My rides</figcaption></figure><figure><img src="images/vazhi/vazhi-7-wallet.jpg" alt="Vazhi app screenshot: Wallet &amp; earnings" loading="lazy" width="720" height="1495"><figcaption>Wallet &amp; earnings</figcaption></figure></div>
+      <p class="desc">Every day people travel between towns in western Tamil Nadu and back. Vazhi turns those trips into a delivery network: a sender marks pickup and drop on the map and sees a fixed price before booking, and a traveller already going that way carries the parcel and earns. The same app calls a nearby auto; rider and driver agree the fare, and the driver keeps all of it.</p>
+      <div class="shots"><figure><img src="images/vazhi/2026-12-send.jpg" alt="Vazhi app screenshot: Send a parcel" loading="lazy" width="640" height="1451"><figcaption>Send a parcel</figcaption></figure><figure><img src="images/vazhi/2026-12-send-now.jpg" alt="Vazhi app screenshot: Deliver now in town" loading="lazy" width="640" height="1451"><figcaption>Deliver now in town</figcaption></figure><figure><img src="images/vazhi/2026-12-track.jpg" alt="Vazhi app screenshot: Code for the receiver" loading="lazy" width="640" height="1451"><figcaption>Code for the receiver</figcaption></figure><figure><img src="images/vazhi/2026-12-carry.jpg" alt="Vazhi app screenshot: Carry &amp; earn" loading="lazy" width="640" height="1451"><figcaption>Carry &amp; earn</figcaption></figure><figure><img src="images/vazhi/2026-12-auto.jpg" alt="Vazhi app screenshot: Book or drive an auto" loading="lazy" width="640" height="1451"><figcaption>Book or drive an auto</figcaption></figure><figure><img src="images/vazhi/2026-12-ride-pin.jpg" alt="Vazhi app screenshot: Ride PIN and driver" loading="lazy" width="640" height="1451"><figcaption>Ride PIN and driver</figcaption></figure><figure><img src="images/vazhi/2026-12-repeat.jpg" alt="Vazhi app screenshot: Repeat parcels" loading="lazy" width="640" height="1451"><figcaption>Repeat parcels</figcaption></figure><figure><img src="images/vazhi/2026-12-wallet.jpg" alt="Vazhi app screenshot: Wallet &amp; earnings" loading="lazy" width="640" height="1451"><figcaption>Wallet &amp; earnings</figcaption></figure></div>
       
       
-      <div class="feats"><div><h4>Send a parcel</h4><p>Fixed price up front, UPI or card, live tracking, and a delivery code so only the right person collects it.</p></div><div><h4>Carry &amp; earn</h4><p>Save your daily route. When a parcel matches, carry it and earn into your Vazhi wallet, then to UPI.</p></div><div><h4>Auto near you</h4><p>Request an auto where you stand or book for later. The nearest verified driver comes to you.</p></div><div><h4>For drivers</h4><p>Ride requests even with the phone locked, and a small daily pass instead of commission.</p></div></div>
+      <p class="note">Names, numbers and amounts in the screenshots are sample data.</p>
+      <div class="feats"><div><h4>Send a parcel</h4><p>A fixed price before you book, every step shown in the app, and a delivery code so only the right person collects it.</p></div><div><h4>Now or every day</h4><p>Carriers available in town can take a parcel right away. Send the same thing daily or weekly with repeat parcels and saved places.</p></div><div><h4>Auto near you</h4><p>Book now or for later, or for someone else. A pickup PIN starts the trip, with SOS and ride sharing built in.</p></div><div><h4>For carriers and drivers</h4><p>Carry parcels on your own route and withdraw to UPI. Auto drivers pay a small day pass instead of commission.</p></div></div>
       <div class="afoot"><div class="tech"><span>Flutter</span><span>Supabase</span><span>Google Maps</span><span>Razorpay</span><span>Firebase</span></div><div class="alinks"><a href="/work/vazhi/">Read the case study →</a></div></div>
     </article>
 
@@ -414,12 +434,29 @@
           <p class="tagline">Meal plans from the food you already eat. Guided workouts, right at home.</p>
         </div>
       </div>
-      <div class="meta"><span class="hi">English + <span lang="ta">தமிழ்</span> + <span lang="hi">हिन्दी</span></span><span class="hi">42 exercises · 16 routines</span><span class="hi">100+ foods</span><span class="hi">No account · data stays on your phone</span></div>
+      <div class="meta"><span class="hi">English + <span lang="ta">தமிழ்</span> + <span lang="hi">हिन्दी</span></span><span class="hi">42 exercises · 16 routines</span><span class="hi">250+ foods</span><span class="hi">No account · data stays on your phone</span></div>
       <p class="desc">Named after the Tamil word <span lang="ta">ஆர்வம்</span> (aarvam), the drive to look after yourself. Aarva plans each day’s meals from real South Indian home food — idli, dosa, sambar rice, chapathi, millets, veg and non-veg — with calories and protein worked out ingredient by ingredient from India’s IFCT 2017 food tables. Guided 3D workouts and all your records sit alongside, for general healthy eating and fitness, and everything stays on your phone.</p>
-      <div class="shots"><figure><img src="images/aarva/01-today.jpg?v=2" alt="Aarva app screenshot: Your day at a glance" loading="lazy" width="480" height="853"><figcaption>Your day at a glance</figcaption></figure><figure><img src="images/aarva/02-meals.jpg?v=2" alt="Aarva app screenshot: Home food, counted" loading="lazy" width="480" height="853"><figcaption>Home food, counted</figcaption></figure><figure><img src="images/aarva/03-workouts.jpg?v=2" alt="Aarva app screenshot: Routines for desk workers" loading="lazy" width="480" height="853"><figcaption>Routines for desk workers</figcaption></figure><figure><img src="images/aarva/04-workout-3d.jpg?v=2" alt="Aarva app screenshot: Guided 3D workouts" loading="lazy" width="480" height="853"><figcaption>Guided 3D workouts</figcaption></figure><figure><img src="images/aarva/05-calories.jpg?v=2" alt="Aarva app screenshot: 100+ foods with calories" loading="lazy" width="480" height="853"><figcaption>100+ foods with calories</figcaption></figure><figure><img src="images/aarva/07-tamil-today.jpg?v=2" alt="Aarva app screenshot: Fully in Tamil" loading="lazy" width="480" height="853"><figcaption>Fully in Tamil</figcaption></figure><figure><img src="images/aarva/08-tamil-meals.jpg?v=2" alt="Aarva app screenshot: Meal plan in Tamil" loading="lazy" width="480" height="853"><figcaption>Meal plan in Tamil</figcaption></figure></div>
-      <p class="note">The name and entries in the screenshots are sample data.</p>
-      <div class="feats"><div><h4>Home food, counted</h4><p>Daily meal plans with idli, dosa, sambar rice, chapathi and millets, veg or non-veg. Calories and protein from IFCT 2017 (ICMR-NIN).</p></div><div><h4>Guided 3D workouts</h4><p>42 exercises in 16 routines: gentle back, knee and neck routines, chair and desk breaks, yoga and breathing.</p></div><div><h4>Records in one place</h4><p>Weight and BMI, sleep, sports, walks and steps, drinks and a weekly report. Watch and band data via Health Connect, read only.</p></div><div><h4>Safe and private</h4><p>No crash diets, minimum calorie limits, health questions and extra care in pregnancy. No account, no server, no ads.</p></div></div>
+      <div class="shots"><figure><img src="images/aarva/2026-12-today.jpg" alt="Aarva app screenshot: Your day at a glance" loading="lazy" width="640" height="1486"><figcaption>Your day at a glance</figcaption></figure><figure><img src="images/aarva/2026-12-workouts.jpg" alt="Aarva app screenshot: Workouts &amp; walks" loading="lazy" width="640" height="1486"><figcaption>Workouts &amp; walks</figcaption></figure><figure><img src="images/aarva/2026-12-player.jpg" alt="Aarva app screenshot: Guided 3D workouts" loading="lazy" width="640" height="1486"><figcaption>Guided 3D workouts</figcaption></figure><figure><img src="images/aarva/2026-12-calories.jpg" alt="Aarva app screenshot: 250+ foods with calories" loading="lazy" width="640" height="1486"><figcaption>250+ foods with calories</figcaption></figure><figure><img src="images/aarva/2026-12-progress.jpg" alt="Aarva app screenshot: Progress &amp; badges" loading="lazy" width="640" height="1486"><figcaption>Progress &amp; badges</figcaption></figure><figure><img src="images/aarva/2026-12-report.jpg" alt="Aarva app screenshot: Weekly report" loading="lazy" width="640" height="1486"><figcaption>Weekly report</figcaption></figure><figure><img src="images/aarva/2026-12-grocery.jpg" alt="Aarva app screenshot: Week plan &amp; groceries" loading="lazy" width="640" height="1486"><figcaption>Week plan &amp; groceries</figcaption></figure><figure><img src="images/aarva/2026-12-tamil.jpg" alt="Aarva app screenshot: Fully in Tamil" loading="lazy" width="640" height="1486"><figcaption>Fully in Tamil</figcaption></figure></div>
+      <p class="note">Entries in the screenshots are sample data.</p>
+      <div class="feats"><div><h4>Home food, counted</h4><p>Daily meal plans with idli, dosa, sambar rice, chapathi and millets, veg or non-veg, and a calorie list of 250+ foods.</p></div><div><h4>Guided 3D workouts</h4><p>42 exercises in 16 routines: gentle back, knee and neck routines, chair and desk breaks, yoga and breathing.</p></div><div><h4>Made for the family kitchen</h4><p>A week’s grocery list, a card for the cook, kids’ lunchbox ideas, a festival guide, and 21- and 48-day challenges.</p></div><div><h4>Safe and private</h4><p>No crash diets, minimum calorie limits and health questions. No account, no ads, and your records stay on your phone.</p></div></div>
       <div class="afoot"><div class="tech"><span>Flutter</span><span>Health Connect</span><span>Blender 3D renders</span><span>On-device storage</span></div><div class="alinks"><a href="/work/aarva/">Read the case study →</a></div></div>
+    </article>
+
+    <article class="app" id="celestia" style="--ac:#6B1A28">
+      <div class="ahead">
+        <img class="aicon" src="images/celestia/icon-512.png" alt="Celestia logo" width="512" height="512">
+        <div>
+          <div class="kind">Vedic astrology · Tamil</div>
+          <h3>Celestia</h3>
+          <p class="tagline">Your birth chart, explained in plain Tamil.</p>
+        </div>
+      </div>
+      <div class="meta"><span class="st soon">Android · coming soon</span><span class="hi"><span lang="ta">தமிழ்</span> + Tanglish + English</span><span class="hi">Birth details stay on your phone</span></div>
+      <p class="desc">Celestia works out a full Vedic birth chart on the phone and explains it in plain Tamil, Tanglish or English: today’s good times, dasa periods, marriage matching, muhurtham dates, baby names and vaastu. Birth details stay on the phone.</p>
+      <div class="shots"><figure><img src="images/celestia/2026-12-home.jpg" alt="Celestia app screenshot: Your day" loading="lazy" width="640" height="1450"><figcaption>Your day</figcaption></figure><figure><img src="images/celestia/2026-12-chart.jpg" alt="Celestia app screenshot: Full birth chart" loading="lazy" width="640" height="1450"><figcaption>Full birth chart</figcaption></figure><figure><img src="images/celestia/2026-12-match.jpg" alt="Celestia app screenshot: Marriage matching" loading="lazy" width="640" height="1450"><figcaption>Marriage matching</figcaption></figure><figure><img src="images/celestia/2026-12-calendar.jpg" alt="Celestia app screenshot: Tamil calendar" loading="lazy" width="640" height="1450"><figcaption>Tamil calendar</figcaption></figure><figure><img src="images/celestia/2026-12-muhurtham.jpg" alt="Celestia app screenshot: Muhurtham dates" loading="lazy" width="640" height="1450"><figcaption>Muhurtham dates</figcaption></figure><figure><img src="images/celestia/2026-12-sky.jpg" alt="Celestia app screenshot: Today’s sky" loading="lazy" width="640" height="1450"><figcaption>Today’s sky</figcaption></figure><figure><img src="images/celestia/2026-12-vaastu.jpg" alt="Celestia app screenshot: Vaastu" loading="lazy" width="640" height="1450"><figcaption>Vaastu</figcaption></figure></div>
+      <p class="note">The chart in the screenshots is sample data. Celestia is based on tradition and is for guidance only.</p>
+      <div class="feats"><div><h4>Full birth chart</h4><p>Rasi and navamsa charts, dasa and transits, worked out from planet positions with the Lahiri ayanamsa.</p></div><div><h4>Matching and names</h4><p>Marriage matching with the ten poruthams, and baby names by birth star.</p></div><div><h4>Daily calendar</h4><p>Good times, the Tamil calendar and festivals, with optional alerts, and muhurtham dates that suit you.</p></div><div><h4>Private</h4><p>Birth details of you and your family stay on your phone. You sign in with your mobile number.</p></div></div>
+      <div class="afoot"><div class="tech"><span>Android</span><span>Astronomy Engine</span><span>Firebase Auth</span><span>Google Play Billing</span></div><div class="alinks"><a href="/work/celestia/">Read the case study →</a></div></div>
     </article>
 
     <article class="app" id="slick" style="--ac:#0B5563">
@@ -431,10 +468,11 @@
           <p class="tagline">Cook it first. Pick a dish, cook it step by step, and order only what you don’t have.</p>
         </div>
       </div>
-      <div class="meta"><span class="hi">English + <span lang="ta">தமிழ்</span></span><span class="hi">212+ daily-needs items</span><span class="hi">15 km around our launch town</span></div>
-      <p class="desc">Pick what you want to cook — say chicken biryani for four. Slick lists every ingredient in the right quantity. Mark what you already have at home, and local partner shops deliver the rest to your door.</p>
-      <div class="shots"><figure><img src="images/slick/02-recipe.jpg?v=2" alt="Slick app screenshot: Choose a dish and people" loading="lazy" width="480" height="1039"><figcaption>Choose a dish and people</figcaption></figure><figure><img src="images/slick/04-what-to-buy.jpg?v=2" alt="Slick app screenshot: Tick off what you have" loading="lazy" width="480" height="1039"><figcaption>Tick off what you have</figcaption></figure><figure><img src="images/slick/05-estimate.jpg?v=2" alt="Slick app screenshot: A clear estimate" loading="lazy" width="480" height="1039"><figcaption>A clear estimate</figcaption></figure><figure><img src="images/slick/06-on-the-way.jpg?v=2" alt="Slick app screenshot: Track to your door" loading="lazy" width="480" height="1039"><figcaption>Track to your door</figcaption></figure><figure><img src="images/slick/07-recipes.jpg?v=2" alt="Slick app screenshot: 340+ recipes" loading="lazy" width="480" height="1039"><figcaption>340+ recipes</figcaption></figure></div>
-      <div class="feats"><div><h4>340+ recipes</h4><p>South Indian dishes with quantities that scale from 2 to 10 people, and a step-by-step cooking mode with timers.</p></div><div><h4>Nothing bought twice</h4><p>“Have it”, “have half” or “buy” for every ingredient. Several dishes merge into one shopping list.</p></div><div><h4>Honest prices</h4><p>An estimate shown as a range; the shop confirms the final amount after weighing and says why it changed.</p></div><div><h4>Tamil or English</h4><p>The whole app, plus chat with WhatsApp support, live tracking, delivery OTP and cash or UPI at the door.</p></div></div>
+      <div class="meta"><span class="hi">English + <span lang="ta">தமிழ்</span></span><span class="hi">340 recipes</span><span class="hi">15 km around our launch town</span></div>
+      <p class="desc">Pick what you want to cook — say chicken biryani for four. Slick lists every ingredient in the right quantity and guides you through each step. Mark what you already have at home, and a local partner shop packs the rest at a fixed price for a rider to bring to your door.</p>
+      <div class="shots"><figure><img src="images/slick/2026-12-home.jpg" alt="Slick app screenshot: What’s cooking today?" loading="lazy" width="640" height="1449"><figcaption>What’s cooking today?</figcaption></figure><figure><img src="images/slick/2026-12-recipes.jpg" alt="Slick app screenshot: 340 recipes" loading="lazy" width="640" height="1449"><figcaption>340 recipes</figcaption></figure><figure><img src="images/slick/2026-12-recipe.jpg" alt="Slick app screenshot: Choose a dish and people" loading="lazy" width="640" height="1449"><figcaption>Choose a dish and people</figcaption></figure><figure><img src="images/slick/2026-12-cook.jpg" alt="Slick app screenshot: Cook with timers" loading="lazy" width="640" height="1449"><figcaption>Cook with timers</figcaption></figure><figure><img src="images/slick/2026-12-buy.jpg" alt="Slick app screenshot: Buy only what’s missing" loading="lazy" width="640" height="1449"><figcaption>Buy only what’s missing</figcaption></figure><figure><img src="images/slick/2026-12-daily.jpg" alt="Slick app screenshot: Daily needs" loading="lazy" width="640" height="1449"><figcaption>Daily needs</figcaption></figure><figure><img src="images/slick/2026-12-checkout.jpg" alt="Slick app screenshot: Fixed price checkout" loading="lazy" width="640" height="1449"><figcaption>Fixed price checkout</figcaption></figure></div>
+      <p class="note">Orders and prices in the screenshots are sample data.</p>
+      <div class="feats"><div><h4>340 recipes</h4><p>Seven cuisines, a photo for every dish, quantities that scale from 2 to 10 people, and step-by-step cooking with timers.</p></div><div><h4>Nothing bought twice</h4><p>“Have it” or “Buy it” for every ingredient. Several dishes and daily needs merge into one order.</p></div><div><h4>Fixed prices</h4><p>You pay exactly the total shown, by UPI, or in cash for orders up to ₹500.</p></div><div><h4>Tamil or English</h4><p>The whole app, plus chat, WhatsApp support, order tracking, and a delivery OTP.</p></div></div>
       <div class="afoot"><div class="tech"><span>Flutter</span><span>Supabase</span><span>Firebase</span></div><div class="alinks"><a href="/work/slick/">Read the case study →</a></div></div>
     </article>
 
@@ -448,9 +486,10 @@
         </div>
       </div>
       <div class="meta"><span class="hi">English + <span lang="ta">தமிழ்</span></span><span class="hi">Shops + riders in one app</span></div>
-      <p class="desc">Slick Partner connects Slick to local shops and riders. Shops bid on new orders, pack them and enter the real weighed price. Riders pick up the order and deliver it to the customer’s door.</p>
-      <div class="shots"><figure><img src="images/partner/01-sign-in.jpg" alt="Slick Partner app screenshot: Sign in with your phone" loading="lazy" width="720" height="1200"><figcaption>Sign in with your phone</figcaption></figure><figure><img src="images/partner/03-shop-orders.jpg" alt="Slick Partner app screenshot: All shop orders in one place" loading="lazy" width="720" height="1280"><figcaption>All shop orders in one place</figcaption></figure><figure><img src="images/partner/04-shop-packing.jpg" alt="Slick Partner app screenshot: Weigh and enter the real price" loading="lazy" width="720" height="1280"><figcaption>Weigh and enter the real price</figcaption></figure><figure><img src="images/partner/05-shop-tamil.jpg" alt="Slick Partner app screenshot: Fully in Tamil" loading="lazy" width="720" height="1280"><figcaption>Fully in Tamil</figcaption></figure><figure><img src="images/partner/08-rider-tamil.jpg" alt="Slick Partner app screenshot: Rider earnings" loading="lazy" width="720" height="1280"><figcaption>Rider earnings</figcaption></figure></div>
-      <div class="feats"><div><h4>For shops</h4><p>Bid on nearby orders, see New / Packing / Ready / Done in one place, weigh loose items and enter the real price.</p></div><div><h4>For riders</h4><p>Go online, see the pay up front, navigate and call in one tap, and close each delivery with the customer’s OTP.</p></div><div><h4>Earnings at a glance</h4><p>Today’s deliveries, earnings and cash in hand — always clear.</p></div><div><h4>Fully in Tamil</h4><p>Tamil and English everywhere, including notifications. Phone-number sign-in.</p></div></div>
+      <p class="desc">Slick Partner connects Slick to local shops and riders. A nearby shop takes the order and packs it at Slick’s fixed prices; a rider collects it with a pickup code and delivers it to the customer’s door.</p>
+      <div class="shots"><figure><img src="images/partner/2026-12-shop.jpg" alt="Slick Partner app screenshot: All shop orders in one place" loading="lazy" width="640" height="1449"><figcaption>All shop orders in one place</figcaption></figure><figure><img src="images/partner/2026-12-order.jpg" alt="Slick Partner app screenshot: See it, take it" loading="lazy" width="640" height="1449"><figcaption>See it, take it</figcaption></figure><figure><img src="images/partner/2026-12-packing.jpg" alt="Slick Partner app screenshot: Pack at fixed prices" loading="lazy" width="640" height="1449"><figcaption>Pack at fixed prices</figcaption></figure><figure><img src="images/partner/2026-12-rider-offer.jpg" alt="Slick Partner app screenshot: Riders see the pay first" loading="lazy" width="640" height="1449"><figcaption>Riders see the pay first</figcaption></figure><figure><img src="images/partner/2026-12-rider-deliver.jpg" alt="Slick Partner app screenshot: Deliver with OTP" loading="lazy" width="640" height="1449"><figcaption>Deliver with OTP</figcaption></figure><figure><img src="images/partner/2026-12-book-rider.jpg" alt="Slick Partner app screenshot: Book a rider" loading="lazy" width="640" height="1449"><figcaption>Book a rider</figcaption></figure></div>
+      <p class="note">Orders and amounts in the screenshots are sample data.</p>
+      <div class="feats"><div><h4>For shops</h4><p>Take nearby orders in one tap, see New, Packing, Ready and Done, and know what you will get before you pack.</p></div><div><h4>For riders</h4><p>Go online, see the pay up front, navigate and call in one tap, and close each delivery with the customer’s OTP.</p></div><div><h4>Earnings at a glance</h4><p>Deliveries, earnings and cash in hand for the day, and what is owed either way.</p></div><div><h4>Book a rider</h4><p>Shops can also book a Slick rider for their own customers. Everything works in Tamil and English.</p></div></div>
       <div class="afoot"><div class="tech"><span>Flutter</span><span>Supabase</span><span>Firebase Cloud Messaging</span></div><div class="alinks"><a href="/work/slick-partner/">Read the case study →</a></div></div>
     </article>
 
@@ -460,18 +499,51 @@
         <div>
           <div class="kind">Client project · Fresh seafood shop, Bangalore</div>
           <h3>Coastal Company</h3>
-          <p class="tagline">Book today’s fresh fish a day ahead — cleaned, cut and delivered.</p>
+          <p class="tagline">Book today’s fresh fish in the morning — cleaned, cut and delivered.</p>
         </div>
       </div>
       <div class="meta"><span class="st live">Live on the web · Android in testing</span><span class="hi">6 languages</span><span class="hi">Restaurant pricing</span></div>
-      <p class="desc">We built the app, web app and website for Coastal Company, a fresh seafood shop in Bangalore. Customers pre-book fish, prawns, crab and squid at the day’s price and pick the cut; the shop buys what is booked, cleans and weighs it, and delivers in the chosen slot. Customers pay at the door based on the real weight.</p>
-      <div class="shots"><figure><img src="images/coastal/01-choose-language.jpg" alt="Coastal Company app screenshot: Choose your language" loading="lazy" width="720" height="1502"><figcaption>Choose your language</figcaption></figure><figure><img src="images/coastal/02-login.jpg" alt="Coastal Company app screenshot: Log in with your mobile" loading="lazy" width="720" height="1502"><figcaption>Log in with your mobile</figcaption></figure><figure><img src="images/coastal/03-home-fresh-fish.jpg" alt="Coastal Company app screenshot: Fresh and frozen fish" loading="lazy" width="720" height="1502"><figcaption>Fresh and frozen fish</figcaption></figure><figure><img src="images/coastal/04-todays-fish-list.jpg" alt="Coastal Company app screenshot: Today&#x27;s fish, price per kg" loading="lazy" width="720" height="1502"><figcaption>Today&#x27;s fish, price per kg</figcaption></figure><figure><img src="images/coastal/05-delivery-location-map.jpg" alt="Coastal Company app screenshot: Pin your house on the map" loading="lazy" width="720" height="1502"><figcaption>Pin your house on the map</figcaption></figure><figure><img src="images/coastal/06-place-search.jpg" alt="Coastal Company app screenshot: Search places in Bangalore" loading="lazy" width="720" height="1502"><figcaption>Search places in Bangalore</figcaption></figure><figure><img src="images/coastal/07-cart-delivery-slot.jpg" alt="Coastal Company app screenshot: Pick day and time slot" loading="lazy" width="720" height="1502"><figcaption>Pick day and time slot</figcaption></figure></div>
-      <p class="note">Prices in the screenshots are sample numbers from testing.</p>
+      <p class="desc">We built the app, web app and website for Coastal Company, a fresh seafood shop in Bangalore. Customers book fish, prawns and squid at the day’s price before 9 AM and pick the cut; the shop weighs it, cleans it and delivers the same day. Customers pay at the door for the weight before cleaning.</p>
+      <div class="shots"><figure><img src="images/coastal/2026-12-language.jpg" alt="Coastal Company app screenshot: Choose your language" loading="lazy" width="640" height="1450"><figcaption>Choose your language</figcaption></figure><figure><img src="images/coastal/2026-12-home.jpg" alt="Coastal Company app screenshot: Home" loading="lazy" width="640" height="1450"><figcaption>Home</figcaption></figure><figure><img src="images/coastal/2026-12-catch.jpg" alt="Coastal Company app screenshot: Today’s catch" loading="lazy" width="640" height="1450"><figcaption>Today’s catch</figcaption></figure><figure><img src="images/coastal/2026-12-cut.jpg" alt="Coastal Company app screenshot: Pick the cut" loading="lazy" width="640" height="1450"><figcaption>Pick the cut</figcaption></figure><figure><img src="images/coastal/2026-12-recipe.jpg" alt="Coastal Company app screenshot: Cook it, order it" loading="lazy" width="640" height="1450"><figcaption>Cook it, order it</figcaption></figure><figure><img src="images/coastal/2026-12-cart.jpg" alt="Coastal Company app screenshot: Delivery day and slot" loading="lazy" width="640" height="1450"><figcaption>Delivery day and slot</figcaption></figure><figure><img src="images/coastal/2026-12-order.jpg" alt="Coastal Company app screenshot: Follow the order" loading="lazy" width="640" height="1450"><figcaption>Follow the order</figcaption></figure></div>
       
       
-      <div class="feats"><div><h4>Six languages</h4><p>English, Tamil, Kannada, Hindi, Telugu and Malayalam, with mobile-number OTP login.</p></div><div><h4>Pre-booking</h4><p>Today’s fish with price per kg, choice of cut, and delivery day and time slot.</p></div><div><h4>Map delivery</h4><p>Customers pin their house; the app works out the road distance and delivery charge.</p></div><div><h4>Shop admin panel</h4><p>Day’s prices and stock, cutting list, orders, and approved restaurant customers with GST pricing.</p></div></div>
+      <p class="note">Orders and prices in the screenshots are examples and change daily.</p>
+      <div class="feats"><div><h4>Six languages</h4><p>English, Tamil, Kannada, Hindi, Telugu and Malayalam, with mobile-number OTP login.</p></div><div><h4>Pre-booking</h4><p>Fresh and frozen seafood with the price per kg, choice of cut, and delivery day and time slot.</p></div><div><h4>Free recipes</h4><p>Pick a dish and the number of people, and add the right seafood to the cart in one tap.</p></div><div><h4>Map delivery and admin</h4><p>Customers pin their house for the delivery charge. The shop sets prices and stock and manages orders.</p></div></div>
       <div class="afoot"><div class="tech"><span>Flutter (Android + web)</span><span>Supabase</span><span>Firebase Auth</span><span>OpenStreetMap</span></div><div class="alinks"><a href="/work/coastal/">Read the case study →</a></div></div>
     </article>
+    <article class="app" id="coastal-website" style="--ac:#1D6FA3">
+      <div class="ahead">
+        <img class="aicon" src="images/coastal/icon.png" alt="Coastal Company logo" width="512" height="512">
+        <div>
+          <div class="kind">Client website · Fresh seafood</div>
+          <h3>Coastal Company website</h3>
+          <p class="tagline">Today’s catch, live prices and online booking.</p>
+        </div>
+      </div>
+      <div class="meta"><span class="st live">Live</span><span class="hi">4 languages</span></div>
+      <p class="desc">The Coastal Company website lets customers see the day’s catch and prices, choose their town, read free recipes and order in the browser, with a live countdown to the 9 AM booking cut-off.</p>
+      <div class="shots wide"><figure><img src="images/coastal/2026-12-coastal-home.jpg" alt="Coastal Company website screenshot: Home" loading="lazy" width="1200" height="814"><figcaption>Home</figcaption></figure><figure><img src="images/coastal/2026-12-coastal-catch.jpg" alt="Coastal Company website screenshot: Today’s catch" loading="lazy" width="1200" height="814"><figcaption>Today’s catch</figcaption></figure><figure><img src="images/coastal/2026-12-coastal-recipes.jpg" alt="Coastal Company website screenshot: Recipes" loading="lazy" width="1200" height="814"><figcaption>Recipes</figcaption></figure></div>
+      <p class="note">Prices change daily.</p>
+      <div class="feats"><div><h4>Today’s catch</h4><p>Fish, prawns and squid with the price per kg.</p></div><div><h4>Order in the browser</h4><p>No app needed: book from any phone or computer.</p></div><div><h4>Four languages</h4><p>English, Kannada, Tamil and Hindi on the website.</p></div><div><h4>Free recipes</h4><p>Seafood dishes to cook at home, linked to the seafood they need.</p></div></div>
+      <div class="afoot"><div class="tech"><span>HTML + JavaScript</span><span>Flutter web ordering</span><span>Supabase</span></div><div class="alinks"><a href="https://coastalcompany.in/" rel="noopener" target="_blank">Visit coastalcompany.in →</a></div></div>
+    </article>
+
+    <article class="app" id="brammahs" style="--ac:#C2306B">
+      <div class="ahead">
+        <img class="aicon" src="images/brammahs/icon-512.png" alt="Brammahs Digital Flex logo" width="512" height="512">
+        <div>
+          <div class="kind">Client website · Print shop, Dharapuram</div>
+          <h3>Brammahs Digital Flex</h3>
+          <p class="tagline">Every print rate in the open. Estimate to WhatsApp in one tap.</p>
+        </div>
+      </div>
+      <div class="meta"><span class="st live">Live</span><span class="hi">English + <span lang="ta">தமிழ்</span></span></div>
+      <p class="desc">A website for Brammahs Digital Flex, a print shop in Dharapuram: flex banners, LED boards, visiting cards and notices, with every rate in the open. Customers search the rate list, add what they need and send the estimate to the shop on WhatsApp.</p>
+      <div class="shots wide"><figure><img src="images/brammahs/2026-12-brammahs-home.jpg" alt="Brammahs Digital Flex website screenshot: Home" loading="lazy" width="1200" height="814"><figcaption>Home</figcaption></figure><figure><img src="images/brammahs/2026-12-brammahs-services.jpg" alt="Brammahs Digital Flex website screenshot: Services" loading="lazy" width="1200" height="814"><figcaption>Services</figcaption></figure><figure><img src="images/brammahs/2026-12-brammahs-designs.jpg" alt="Brammahs Digital Flex website screenshot: Sample designs" loading="lazy" width="1200" height="814"><figcaption>Sample designs</figcaption></figure><figure><img src="images/brammahs/2026-12-brammahs-rates.jpg" alt="Brammahs Digital Flex website screenshot: Rate list" loading="lazy" width="1200" height="814"><figcaption>Rate list</figcaption></figure></div>
+      <div class="feats"><div><h4>Open rate list</h4><p>Searchable prices by size, with the offer price shown.</p></div><div><h4>Estimate to WhatsApp</h4><p>Add items, see the total, and send it to the shop in one tap.</p></div><div><h4>Tamil and English</h4><p>Switch the language from the top of the page.</p></div><div><h4>Made for phones</h4><p>Opens quickly on a phone and can be installed like an app.</p></div></div>
+      <div class="afoot"><div class="tech"><span>HTML + JavaScript</span><span>Firebase</span><span>WhatsApp ordering</span></div><div class="alinks"><a href="https://brammahsdigital.com/" rel="noopener" target="_blank">Visit brammahsdigital.com →</a> &nbsp; <a href="/work/brammahs/">Read the case study →</a></div></div>
+    </article>
+
     <article class="app next">
       <h3>Your app next?</h3>
       <p class="desc">Have an idea for an app, or a business that needs one? We design, build and launch Android and web apps — in your customers’ language.</p>
