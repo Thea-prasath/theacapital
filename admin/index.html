@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin | Thea Capital</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://nlodfjgwjmmynmzhnwjt.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--ink:#0B1220;--paper:#F7F9FC;--card:#fff;--text:#253041;--mut:#5B6475;--line:#DCE1EA;--blue:#2F6BFF;--cyan:#22D3EE}
@@ -69,23 +71,45 @@ footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
   tr{break-inside:avoid}
   thead{display:table-header-group}
 }
+
+[hidden]{display:none!important}
+.bar .wrap{gap:12px}.wrap{max-width:1240px}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:2}
+#nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:600 14px inherit;font-family:inherit;white-space:nowrap;cursor:pointer;color:var(--text)}
+#nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{margin-bottom:16px}.panel h2{margin:0 0 12px}
+.scroll{overflow-x:auto}.scroll table{min-width:640px}td{vertical-align:middle}td small{color:var(--mut)}
+.pl{min-width:170px;max-width:290px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{display:block;text-align:left;border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;font:inherit;font-size:13.5px;color:var(--mut);text-decoration:none}
+button.tile,a.tile{cursor:pointer}.tile b{display:block;font-size:22px;color:var(--ink);line-height:1.3}a.tile b{font-size:16px}
+.tile.warn{background:#FFF6E0;border-color:#F3D58A;color:#6B4A00}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;border-bottom:1px solid var(--line)}.bars i{flex:1;background:var(--blue);border-radius:3px 3px 0 0}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12.5px;font-weight:600;margin:1px 3px 1px 0;white-space:nowrap}
+.chip.g{background:#DDF5E6;color:#0F6B37}.chip.r{background:#FDE5E2;color:#A3231A}.chip.y{background:#FFF1CC;color:#7A5300}.chip.b{background:#E1EAFF;color:#1E4BB8}
+.btn.sm{padding:7px 11px;font-size:13px}.btn.d{background:#B42318;color:#fff}.btn:disabled{opacity:.5}.acts{display:flex;gap:6px;flex-wrap:wrap}
+.row.end{justify-content:flex-end;margin-top:16px}form.row{margin-bottom:14px}
+input[type=search],dialog input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px}
+dialog{border:0;border-radius:16px;padding:22px;width:min(440px,92vw);box-shadow:0 20px 60px #0B122055}dialog::backdrop{background:#0B122088}dialog h3{margin:0 0 8px;color:var(--ink)}dialog label{margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;z-index:9;max-width:90vw}.toast.bad{background:#B42318}
+.login{max-width:min(360px,92vw)}
+@media(max-width:720px){.two{grid-template-columns:1fr}.bar small.hide{display:none}}
+@media print{#nav,#csv.no-print,.toast{display:none!important}}
 </style>
 </head>
 <body>
-<header class="bar"><div class="wrap"><div><b>THEA</b> <span>CAPITAL</span> &nbsp;<small>Admin</small></div><div><small>Private page. Do not share the link.</small><button class="out" id="logout" type="button" hidden>Log out</button></div></div></header>
-<div class="login" id="login"><h1>Admin login</h1><p class="sub">THEA CAPITAL</p><form id="lf" autocomplete="on"><label>Username (phone number)<input id="lu" name="username" autocomplete="username" inputmode="numeric" required></label><label>Password<input id="lp" name="password" type="password" autocomplete="current-password" required></label><button class="btn p" type="submit">Log in</button><p class="note err" id="lerr" hidden></p></form></div>
-
+<header class="bar"><div class="wrap"><div><b>THEA</b> <span>CAPITAL</span> &nbsp;<small>Admin</small></div><div><small class="hide" id="who"></small><button class="out" id="logout" type="button" hidden>Log out</button></div></div></header>
+<div class="login" id="login"><h1>Admin login</h1><p class="sub">Use your Vazhi admin mobile number.</p><form id="lf">
+<label>Mobile number<input id="lu" type="tel" inputmode="numeric" autocomplete="tel-national" required></label>
+<label id="codebox" hidden>Code<input id="lp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+<p class="err" id="lerr" role="alert" hidden></p>
+<button class="btn p" id="lb">Send code</button><button class="btn s" id="lback" type="button" hidden>Change number</button></form></div>
 <main class="wrap" id="app" hidden>
-<section class="no-print">
-<h1>Admin panel</h1>
-<p class="sub">Open each app's own dashboard, or make a sales report for the auditor.</p>
-
-<h2>Apps</h2>
-<div class="apps" id="apps"></div>
-</section>
-
-<section>
-<h2 class="no-print">Sales report for the auditor</h2>
+<nav id="nav" aria-label="Sections"></nav>
+<div id="view"></div>
+<section id="csv" class="no-print-off" hidden>
+<h2 class="no-print">Slick, Coastal and services: report from a CSV file</h2>
 <div class="panel">
  <div class="no-print">
   <div class="row">
@@ -104,135 +128,9 @@ footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
  <div id="report"><p class="empty no-print">Choose a business, a month and a sales file to see the report here.</p></div>
 </div>
 </section>
-
-<footer>THEA CAPITAL · GSTIN 33EIBPS6144C4ZE · 1 A, K.P.S Garden, Kolathupalayam 638661, Tamil Nadu</footer>
+<footer>THEA CAPITAL · GSTIN 33EIBPS6144C4ZE · Tamil Nadu, India</footer>
 </main>
-
-<script>
-// ---- Settings: put each app's dashboard address between the quotes. Leave empty until it exists.
-const APPS = [
-  { key: 'slick',   name: 'Slick',         note: 'Grocery and food orders',  icon: '/images/slick/icon-512.png?v=2',   url: 'https://supabase.com/dashboard/projects' },
-  { key: 'partner', name: 'Slick Partner', note: 'Shops, restaurants, riders', icon: '/images/partner/icon-512.png?v=2', url: 'https://supabase.com/dashboard/projects' },
-  { key: 'vazhi',   name: 'Vazhi',         note: 'Autos and parcels',          icon: '/images/vazhi/vazhi-icon.png', url: 'https://supabase.com/dashboard/projects' },
-  { key: 'coastal', name: 'Coastal Company', note: 'Fresh fish orders',        icon: '/images/coastal/icon.png',     url: 'https://supabase.com/dashboard/projects' },
-];
-const BUSINESSES = ['Slick', 'Vazhi', 'Coastal Company', 'Website and software services'];
-const OWNER = { name: 'THEA CAPITAL', gstin: '33EIBPS6144C4ZE', address: '1 A, K.P.S Garden, Kolathupalayam 638661, Tamil Nadu', by: 'P. Sabari Prasath, Proprietor' };
-
-const $ = s => document.querySelector(s);
-// ---- Login. Only a salted hash of the password is stored here, never the password itself.
-const AUTH = { salt: '3aa3bd623f2c41b47bb79347138dd39a', it: 300000, hash: '9837c527ec737e28568278bfa7e28acf8bdd8a1d500e903ab06c8113c676387e' };
-async function pbkdf2(text) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
-  const salt = new Uint8Array(AUTH.salt.match(/../g).map(h => parseInt(h, 16)));
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: AUTH.it }, key, 256);
-  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-function openApp() { $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false; }
-if (sessionStorage.getItem('tcAdmin') === AUTH.hash.slice(0, 16)) openApp();
-$('#lf').addEventListener('submit', async e => {
-  e.preventDefault();
-  const fails = +(localStorage.getItem('tcFails') || 0), until = +(localStorage.getItem('tcUntil') || 0);
-  if (Date.now() < until) { $('#lerr').textContent = 'Too many wrong tries. Try again after 15 minutes.'; $('#lerr').hidden = false; return; }
-  const ok = (await pbkdf2($('#lu').value.trim().toLowerCase() + ':' + $('#lp').value)) === AUTH.hash;
-  if (ok) { localStorage.removeItem('tcFails'); sessionStorage.setItem('tcAdmin', AUTH.hash.slice(0, 16)); $('#lp').value = ''; openApp(); return; }
-  const n = fails + 1; localStorage.setItem('tcFails', n);
-  if (n >= 5) { localStorage.setItem('tcUntil', Date.now() + 15 * 60 * 1000); localStorage.setItem('tcFails', 0); }
-  $('#lerr').textContent = n >= 5 ? 'Too many wrong tries. Try again after 15 minutes.' : 'Wrong username or password.'; $('#lerr').hidden = false;
-});
-$('#logout').addEventListener('click', () => { sessionStorage.removeItem('tcAdmin'); location.reload(); });
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-// Apps
-$('#apps').innerHTML = APPS.map(a => `
-  <div class="app"><div class="top"><img src="${a.icon}" alt=""><div><b>${esc(a.name)}</b><small>${esc(a.note)}</small></div></div>
-  ${a.url ? `<a class="btn p" href="${esc(a.url)}" target="_blank" rel="noopener">Open data (Supabase)</a><a class="btn s" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase</a>`
-          : `<span class="btn" aria-disabled="true">Dashboard link not added yet</span>`}</div>`).join('');
-
-// Report controls
-$('#biz').innerHTML = BUSINESSES.map(b => `<option>${esc(b)}</option>`).join('');
-const now = new Date(); now.setMonth(now.getMonth() - 1);
-$('#month').value = now.toISOString().slice(0, 7);
-
-let head = [], rows = [], show = [], total = [], dateCol = -1;
-
-function parseCSV(text) {
-  const out = []; let row = [], f = '', q = false;
-  text = text.replace(/^﻿/, '');
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some(x => x.trim() !== '')) out.push(row); row = []; }
-    else f += c;
-  }
-  row.push(f); if (row.some(x => x.trim() !== '')) out.push(row);
-  return out;
-}
-const num = v => { const s = String(v).replace(/[₹,\s]/g, '').replace(/^Rs\.?/i, ''); return s !== '' && isFinite(s) ? Number(s) : null; };
-function toDate(v) {
-  v = String(v).trim(); let m;
-  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], m[2] - 1, +m[3]);
-  if ((m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/))) return new Date(+(m[3].length === 2 ? '20' + m[3] : m[3]), m[2] - 1, +m[1]);
-  const d = new Date(v); return isNaN(d) ? null : d;
-}
-const money = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-$('#file').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const all = parseCSV(r.result);
-    $('#err').hidden = true;
-    if (all.length < 2) { $('#err').textContent = 'This file has no rows. Check that it is a CSV file with a heading row.'; $('#err').hidden = false; return; }
-    head = all[0].map(h => h.trim()); rows = all.slice(1);
-    dateCol = head.findIndex(h => /date|time|created/i.test(h));
-    show = head.map(h => !/phone|mobile|address|email|lat|lng|longitude|latitude|token|otp/i.test(h));
-    total = head.map((h, i) => /amount|total|price|value|gst|tax|commission|fee|fare|subtotal|₹/i.test(h)
-                                && rows.some(rw => num(rw[i]) !== null));
-    drawCols(); draw();
-  };
-  r.readAsText(f);
-});
-['#biz', '#month'].forEach(s => $(s).addEventListener('change', draw));
-
-function drawCols() {
-  $('#colbox').hidden = false;
-  $('#cols').innerHTML = head.map((h, i) => `<span><label><input type="checkbox" data-s="${i}" ${show[i] ? 'checked' : ''}> ${esc(h || '(no name)')}</label>
-    <label class="tot"><input type="checkbox" data-t="${i}" ${total[i] ? 'checked' : ''}> Total</label></span>`).join('');
-  $('#cols').querySelectorAll('input').forEach(x => x.addEventListener('change', () => {
-    if (x.dataset.s !== undefined) show[x.dataset.s] = x.checked; else total[x.dataset.t] = x.checked; draw();
-  }));
-}
-
-function draw() {
-  if (!head.length) return;
-  const [y, m] = $('#month').value.split('-').map(Number);
-  let list = rows, skipped = 0;
-  if (dateCol >= 0 && y) {
-    list = rows.filter(rw => { const d = toDate(rw[dateCol]); if (!d) { skipped++; return false; } return d.getFullYear() === y && d.getMonth() + 1 === m; });
-  }
-  const cols = head.map((h, i) => i).filter(i => show[i]);
-  const sums = {}; cols.filter(i => total[i]).forEach(i => sums[i] = list.reduce((a, rw) => a + (num(rw[i]) || 0), 0));
-  const monthName = y ? new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' }) : '';
-  const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  $('#report').innerHTML = `
-   <div class="rep-hd"><div><h3>Sales register: ${esc($('#biz').value)}</h3><p>Period: ${esc(monthName)}${dateCol < 0 ? ' (the file has no date column, so every row is shown)' : ''}</p><p>Orders: ${list.length}</p></div>
-   <div class="r"><p><b>${OWNER.name}</b></p><p>GSTIN ${OWNER.gstin}</p><p>${OWNER.address}</p><p>Printed on ${today}</p></div></div>
-   <table><thead><tr><th class="n">#</th>${cols.map(i => `<th class="${total[i] ? 'n' : ''}">${esc(head[i])}</th>`).join('')}</tr></thead>
-   <tbody>${list.length ? list.map((rw, k) => `<tr><td class="n">${k + 1}</td>${cols.map(i => total[i] && num(rw[i]) !== null
-        ? `<td class="n">${money(num(rw[i]))}</td>` : `<td${String(rw[i] ?? '').length < 20 ? ' class="k"' : ''}>${esc(rw[i] ?? '')}</td>`).join('')}</tr>`).join('')
-        : `<tr><td colspan="${cols.length + 1}">No orders in this month.</td></tr>`}</tbody>
-   <tfoot><tr><td></td>${cols.map((i, k) => total[i] ? `<td class="n">₹${money(sums[i])}</td>` : `<td>${k === 0 ? 'Total' : ''}</td>`).join('')}</tr></tfoot></table>
-   ${skipped ? `<p class="note no-print err">${skipped} row(s) were left out because their date could not be read.</p>` : ''}
-   <div class="sign"><div>Prepared by: ${OWNER.by}</div><div>Signature</div></div>`;
-  $('#print').disabled = false;
-}
-$('#print').addEventListener('click', () => {
-  const t = document.title; document.title = `Sales-${$('#biz').value.replace(/\s+/g, '-')}-${$('#month').value}`;
-  window.print(); document.title = t;
-});
-</script>
+<script src="report.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>
