@@ -53,6 +53,11 @@ tfoot td{font-weight:700;background:#F7F9FC}
 .sign div{min-width:240px;border-top:1px solid #8A93A3;padding-top:6px}
 .empty{color:var(--mut);font-size:14px}
 footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
+.login{max-width:360px;margin:70px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+.login h1{margin:0 0 4px}.login form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.login input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px}
+.login .err{margin:0}
+.out{background:none;border:1px solid #33415C;color:#C9D2DA;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:12px}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff;font-size:11pt}
@@ -67,9 +72,10 @@ footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
 </style>
 </head>
 <body>
-<header class="bar"><div class="wrap"><div><b>THEA</b> <span>CAPITAL</span> &nbsp;<small>Admin</small></div><small>Private page. Do not share the link.</small></div></header>
+<header class="bar"><div class="wrap"><div><b>THEA</b> <span>CAPITAL</span> &nbsp;<small>Admin</small></div><div><small>Private page. Do not share the link.</small><button class="out" id="logout" type="button" hidden>Log out</button></div></div></header>
+<div class="login" id="login"><h1>Admin login</h1><p class="sub">THEA CAPITAL</p><form id="lf" autocomplete="on"><label>Username (phone number)<input id="lu" name="username" autocomplete="username" inputmode="numeric" required></label><label>Password<input id="lp" name="password" type="password" autocomplete="current-password" required></label><button class="btn p" type="submit">Log in</button><p class="note err" id="lerr" hidden></p></form></div>
 
-<main class="wrap">
+<main class="wrap" id="app" hidden>
 <section class="no-print">
 <h1>Admin panel</h1>
 <p class="sub">Open each app's own dashboard, or make a sales report for the auditor.</p>
@@ -114,6 +120,27 @@ const BUSINESSES = ['Slick', 'Vazhi', 'Coastal Company', 'Website and software s
 const OWNER = { name: 'THEA CAPITAL', gstin: '33EIBPS6144C4ZE', address: '1 A, K.P.S Garden, Kolathupalayam 638661, Tamil Nadu', by: 'P. Sabari Prasath, Proprietor' };
 
 const $ = s => document.querySelector(s);
+// ---- Login. Only a salted hash of the password is stored here, never the password itself.
+const AUTH = { salt: '3aa3bd623f2c41b47bb79347138dd39a', it: 300000, hash: '9837c527ec737e28568278bfa7e28acf8bdd8a1d500e903ab06c8113c676387e' };
+async function pbkdf2(text) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+  const salt = new Uint8Array(AUTH.salt.match(/../g).map(h => parseInt(h, 16)));
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: AUTH.it }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function openApp() { $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false; }
+if (sessionStorage.getItem('tcAdmin') === AUTH.hash.slice(0, 16)) openApp();
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fails = +(localStorage.getItem('tcFails') || 0), until = +(localStorage.getItem('tcUntil') || 0);
+  if (Date.now() < until) { $('#lerr').textContent = 'Too many wrong tries. Try again after 15 minutes.'; $('#lerr').hidden = false; return; }
+  const ok = (await pbkdf2($('#lu').value.trim().toLowerCase() + ':' + $('#lp').value)) === AUTH.hash;
+  if (ok) { localStorage.removeItem('tcFails'); sessionStorage.setItem('tcAdmin', AUTH.hash.slice(0, 16)); $('#lp').value = ''; openApp(); return; }
+  const n = fails + 1; localStorage.setItem('tcFails', n);
+  if (n >= 5) { localStorage.setItem('tcUntil', Date.now() + 15 * 60 * 1000); localStorage.setItem('tcFails', 0); }
+  $('#lerr').textContent = n >= 5 ? 'Too many wrong tries. Try again after 15 minutes.' : 'Wrong username or password.'; $('#lerr').hidden = false;
+});
+$('#logout').addEventListener('click', () => { sessionStorage.removeItem('tcAdmin'); location.reload(); });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Apps
