@@ -1,9 +1,12 @@
 'use strict';
-// Web admin for Vazhi. This file holds no secret: the key below is the public
-// app key. Every call is checked on the server against the signed-in person's
-// staff role, so opening this page without a staff login shows nothing.
-const API = 'https://nlodfjgwjmmynmzhnwjt.supabase.co';
-const KEY = 'sb_publishable_wN8PUtQper7gO0-jZAvEUw_YetwJTJI';
+// Super admin for the Thea Capital apps. This file holds no secret: the keys
+// below are the public app keys. Every call is checked on that app's own
+// server against the signed-in person, so this page alone shows nothing.
+const SERVERS = {
+  vazhi: { name: 'Vazhi', url: 'https://nlodfjgwjmmynmzhnwjt.supabase.co', key: 'sb_publishable_wN8PUtQper7gO0-jZAvEUw_YetwJTJI' },
+  slick: { name: 'Slick', url: '', key: '' }, // filled in when Slick's server is set up
+  coastal: { name: 'Coastal', url: 'https://fofvlgbyzmxgkzrhwobg.supabase.co', key: 'sb_publishable_FfOM3AbKmgYfEyZeymgqYw_JdEy7y_7' },
+};
 
 if (window.top !== window.self) document.documentElement.hidden = true;
 
@@ -21,58 +24,74 @@ const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFraction
 const when = v => v ? new Date(v).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—';
 const words = s => s ? String(s).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '—';
 
-// ---- session (this tab only)
-let ses = null;
-try { ses = JSON.parse(sessionStorage.getItem('tcSession')); } catch (e) { ses = null; }
-function keep(s) {
-  ses = s ? { a: s.access_token, r: s.refresh_token, x: Date.now() + (s.expires_in - 60) * 1000 } : null;
-  if (ses) sessionStorage.setItem('tcSession', JSON.stringify(ses)); else sessionStorage.removeItem('tcSession');
+// ---- sessions: one per app, this tab only
+let ses = {}, problems = {};
+try { ses = JSON.parse(sessionStorage.getItem('tcSuper')) || {}; } catch (e) { ses = {}; }
+function keep(app, s) {
+  if (s) ses[app] = { a: s.access_token, r: s.refresh_token, x: Date.now() + (s.expires_in - 60) * 1000 }; else delete ses[app];
+  if (Object.keys(ses).length) sessionStorage.setItem('tcSuper', JSON.stringify(ses)); else sessionStorage.removeItem('tcSuper');
 }
-async function http(path, body, token, method) {
-  const res = await fetch(API + path, {
+async function http(app, path, body, token, method, extra) {
+  const v = SERVERS[app];
+  if (!v.url) { const e = new Error(v.name + ' is not connected yet.'); throw e; }
+  const res = await fetch(v.url + path, {
     method: method || 'POST',
-    headers: { apikey: KEY, Authorization: 'Bearer ' + (token || KEY), 'Content-Type': 'application/json' },
+    headers: Object.assign({ apikey: v.key, 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}, extra || {}),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
   if (!res.ok) {
-    const err = new Error((data && (data.message || data.msg || data.error_code)) || 'Error ' + res.status);
+    const err = new Error((data && (data.message || data.msg || data.error || data.error_code)) || 'Error ' + res.status);
     err.status = res.status; err.code = data && (data.code || data.error_code);
     throw err;
   }
   return data;
 }
-let renewing = null;
-async function token() {
-  if (!ses) throw new Error('signed_out');
-  if (Date.now() > ses.x) {
-    renewing = renewing || http('/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.r })
-      .then(keep).catch(e => { if (e.status >= 400 && e.status < 500) logout(); throw e; })
-      .finally(() => { renewing = null; });
-    await renewing;
+const renewing = {};
+async function token(app) {
+  if (!ses[app]) throw new Error(problems[app] || SERVERS[app].name + ' is not connected. Log out and log in again.');
+  if (Date.now() > ses[app].x) {
+    renewing[app] = renewing[app] || http(app, '/auth/v1/token?grant_type=refresh_token', { refresh_token: ses[app].r })
+      .then(r => keep(app, r)).catch(e => { if (e.status >= 400 && e.status < 500) keep(app, null); throw e; })
+      .finally(() => { delete renewing[app]; });
+    await renewing[app];
   }
-  return ses.a;
+  return ses[app].a;
 }
-const rpc = async (fn, params) => http('/rest/v1/rpc/' + fn, params || {}, await token());
+const call = async (app, fn, params) => http(app, '/rest/v1/rpc/' + fn, params || {}, await token(app));
+const rpc = (fn, params) => call('vazhi', fn, params);
+const slick = (fn, params) => call('slick', fn, params);
+const read = async (app, path) => http(app, '/rest/v1/' + path, undefined, await token(app), 'GET');
+// Changes one row. RLS refuses silently (0 rows), so ask for the row back.
+async function patch(app, path, values) {
+  const rows = await http(app, '/rest/v1/' + path, values, await token(app), 'PATCH', { Prefer: 'return=representation' });
+  if (!rows || !rows.length) throw new Error('not_allowed');
+}
 async function logout() {
-  const t = ses && ses.a; keep(null);
-  if (t) try { await http('/auth/v1/logout?scope=local', {}, t); } catch (e) { /* already out */ }
+  const old = ses; ses = {}; sessionStorage.removeItem('tcSuper');
+  await Promise.allSettled(Object.keys(old).map(a => http(a, '/auth/v1/logout?scope=local', {}, old[a].a)));
   location.reload();
 }
 const MESSAGES = {
+  'not allowed': 'This account is not a Slick admin.',
+  not_configured: 'This app’s server is not set up yet.',
+  owner_account_mismatch: 'The owner account is not set up on this app yet.',
+  code_too_old: 'The code is too old. Ask for a new one.',
+  second_code_needed: 'Ask for a new code.',
+  changed_elsewhere: 'The vault was changed in another tab. Lock it and open it again.',
   not_allowed: 'This account is not allowed to do that.',
   user_not_found: 'That user was not found.',
   cannot_ban_self: 'You cannot block your own account.',
 };
-const explain = e => e.code === 'PGRST202' ? 'This part needs the Vazhi server update. It is not installed yet.'
-  : e.message === 'Failed to fetch' ? 'No internet, or the server did not answer.' : MESSAGES[e.message] || e.message;
+const explain = e => e.code === 'PGRST202' ? 'This part needs a server update that is not installed yet.'
+  : e.message === 'Failed to fetch' ? 'No internet, or the server did not answer.' : MESSAGES[e.message] || FIRE[e.code] || e.message;
 
 // ---- ask before acting
 function ask(title, text, fields, yes, danger) {
   return new Promise(done => {
-    const inputs = fields.map(f => el('input', { type: f.type || 'text', required: f.required !== false, minLength: f.min || 0, value: f.value || '' }));
+    const inputs = fields.map(f => el('input', { type: f.type || 'text', autocomplete: f.type === 'password' ? 'new-password' : 'off', required: f.required !== false, minLength: f.min || 0, value: f.value || '' }));
     const dlg = el('dialog', {}, el('form', { method: 'dialog', on: { submit: e => { e.preventDefault(); finish(inputs.map(i => i.value.trim())); } } },
       el('h3', {}, title), text ? el('p', { className: 'sub' }, text) : null,
       fields.map((f, i) => el('label', {}, f.label, inputs[i])),
@@ -129,8 +148,8 @@ function chart(title, days, key, fmt) {
 }
 
 // ---- pages
-const st = { users: {}, parcels: {}, rides: {}, month: new Date(Date.now() + 198e5).toISOString().slice(0, 7) };
-const PAGES = {
+const st = { slick: {}, coastal: {}, users: {}, parcels: {}, rides: {}, month: new Date(Date.now() + 198e5).toISOString().slice(0, 7) };
+const VAZHI = {
   Overview: async () => {
     const d = await rpc('admin_dashboard'), days = d.days, t = d.totals, todo = d.todo;
     const sum = (list, k) => list.reduce((a, x) => a + Number(x[k]), 0);
@@ -229,12 +248,10 @@ const PAGES = {
   },
   Settings: () => Promise.all([
     block('Staff', () => rpc('admin_staff'), rows => table(['Who', 'Role', 'Since'], rows, r => [person(r.name, r.phone), words(r.role), when(r.added_at)], 'No staff.')),
-    block('App settings', async () => http('/rest/v1/app_config?select=key,value,description&order=key', undefined, await token(), 'GET'), rows => table(['Setting', 'Value', ''], rows, r => [el('div', {}, el('b', {}, r.key), el('div', {}, el('small', {}, r.description || ''))), String(r.value),
+    block('App settings', () => read('vazhi', 'app_config?select=key,value,description&order=key'), rows => table(['Setting', 'Value', ''], rows, r => [el('div', {}, el('b', {}, r.key), el('div', {}, el('small', {}, r.description || ''))), String(r.value),
       act('Change', 's', r.key, 'This changes the live app for everyone, at once.', [{ label: 'New value', type: 'number', value: String(r.value) }], async v => { if (v[0] === '' || !isFinite(v[0])) throw new Error('Enter a number.'); await rpc('admin_set_config', { p_key: r.key, p_value: Number(v[0]) }); })], '')),
   ]),
   Activity: async () => [card('What staff did', table(['When', 'Who', 'What', 'Details'], await rpc('admin_activity'), r => [when(r.at), r.staff_name || '—', words(r.action), el('small', {}, JSON.stringify(r.details || {}))], 'Nothing yet.'))],
-  'Other apps': async () => [card('Other apps', el('p', { className: 'sub' }, 'Vazhi is fully here. These are not connected yet: open their own dashboards.'), el('div', { className: 'tiles' },
-    [['Slick', 'https://supabase.com/dashboard/projects'], ['Coastal Company', 'https://supabase.com/dashboard/projects'], ['Coastal website', 'https://coastalcompany.in/'], ['Brammahs website', 'https://brammahsdigital.com/'], ['Play Console', 'https://play.google.com/console'], ['Firebase', 'https://console.firebase.google.com/'], ['Razorpay', 'https://dashboard.razorpay.com/']].map(x => el('a', { className: 'tile', href: x[1], target: '_blank', rel: 'noopener' }, el('b', {}, x[0]), 'Open'))))],
 };
 async function userDetail(id) {
   try {
@@ -245,49 +262,209 @@ async function userDetail(id) {
   } catch (e) { toast(explain(e), true); }
 }
 
+// ---- Slick
+const dayOf = n => new Date(Date.now() + 198e5 - n * 864e5).toISOString().slice(0, 10);
+const tiles = list => el('div', { className: 'tiles' }, list.map(x => el('div', { className: 'tile' }, el('b', {}, String(x[1])), x[0])));
+async function slickNumbers() {
+  const spans = [['Today', 0], ['Last 7 days', 6], ['This month', new Date(Date.now() + 198e5).getUTCDate() - 1]];
+  const got = await Promise.all(spans.map(x => slick('admin_summary', { p_from: dayOf(x[1]), p_to: dayOf(0) })));
+  const lines = [['Orders', 'orders'], ['Delivered', 'delivered'], ['Customers paid', 'customer', 1], ['Shops’ share', 'shop', 1], ['Riders’ share', 'rider', 1], ['Slick kept', 'profit', 1]];
+  return table(['', ...spans.map(x => x[0])], lines, l => [l[0], ...got.map(g => l[2] ? rs(g.totals[l[1]]) : String(g.totals[l[1]]))], '');
+}
+const orderAct = (r, label, style, action, text) => act(label, style, label + ': order ' + r.id + '?', text, [], () => slick('admin_order_action', { p_order: r.id, p_action: action }));
+const partnerPage = (title, pick, none) => () => Promise.all([block(title, async () => (await slick('admin_partners')).filter(pick), rows => table(['Name', 'Area', 'Status', 'Delivered', ''], rows, r => [person(r.name, r.phone), r.area || '—',
+  el('div', {}, el('span', { className: 'chip ' + (r.active ? 'g' : 'r') }, r.active ? 'Active' : 'Turned off'), r.role === 'shop' ? el('span', { className: 'chip b' }, r.open ? 'Open' : 'Closed') : r.role === 'rider' ? el('span', { className: 'chip b' }, r.online ? 'Online' : 'Offline') : null, r.kind === 'hotel' && !r.fssai ? el('span', { className: 'chip y' }, 'No FSSAI: hidden') : null, r.role === 'shop' && !r.located ? el('span', { className: 'chip y' }, 'No location') : null, r.kind === 'hotel' ? el('small', {}, r.menu + ' dishes') : null),
+  String(r.orders),
+  r.role === 'admin' ? '' : r.active ? act('Turn off', 'd', 'Turn off ' + r.name + '?', 'They can no longer use Slick Partner. You can turn them on again.', [], () => slick('admin_partner_active', { p_id: r.id, p_active: false })) : act('Turn on', 'p', 'Turn on ' + r.name + '?', '', [], () => slick('admin_partner_active', { p_id: r.id, p_active: true }))], none))]);
+const coastalJobs = () => block('Coastal orders delivered by Slick riders', () => slick('admin_coastal'), d => el('div', {}, d.ready ? null : el('p', { className: 'err' }, 'Coastal orders do not come to Slick by themselves yet.'), table(['Coastal order', 'Status', 'Customer', 'Rider', 'Delivery', 'Codes'], d.jobs, r => [r.ref, chip(r.status), el('div', {}, person(r.customer, r.phone), el('small', {}, r.address || '')), person(r.rider, r.rider_phone), rs(r.fee) + (r.km ? ' · ' + Number(r.km).toFixed(1) + ' km' : ''), el('small', {}, (r.pickup_code ? 'Pickup ' + r.pickup_code + ' ' : '') + (r.otp ? 'OTP ' + r.otp : ''))], 'No Coastal deliveries in the last two days.')));
+const SLICK = {
+  Overview: () => Promise.all([block('Slick numbers', () => slickNumbers(), x => x)]),
+  Orders: () => Promise.all([block('Orders', () => slick('admin_orders', { p_query: st.slick.query || '' }), rows => el('div', {}, filters(st.slick, null, 'Order, name, phone or status'), table(['Order', 'Status', 'Customer', 'Shop', 'Rider', 'Amount', ''], rows, r => [el('div', {}, el('b', {}, '#' + r.id), el('div', {}, el('small', {}, when(r.created_at) + ' · ' + words(r.type)))), chip(r.status), el('div', {}, person(r.customer, r.phone), el('small', {}, r.area || '')), person(r.shop, r.shop_phone), person(r.rider, r.rider_phone), el('div', {}, rs(r.final_amount === null ? r.estimate : r.final_amount), ' ', el('small', {}, r.pay)),
+    el('div', { className: 'acts' }, ['placed', 'accepted', 'packed'].includes(r.status) ? orderAct(r, 'Cancel order', 'd', 'cancel', 'Nobody is paid for it. This cannot be undone.') : null, r.status === 'returning' ? orderAct(r, 'Goods are back', 'p', 'goods_back', 'The rider is paid for the trip.') : null)], 'No orders found.'), el('p', { className: 'note' }, 'Shows the newest 200.')))]),
+  Waitlist: () => Promise.all([block('People outside the delivery area', () => slick('admin_waitlist'), rows => table(['Phone', 'Distance', 'Checked', 'Last seen'], rows, r => [person('', r.phone), r.km ? Number(r.km).toFixed(1) + ' km' : '—', r.checks + ' times', when(r.updated_at)], 'Nobody yet.'))]),
+};
+const PARTNER = {
+  'Grocery shops': partnerPage('Grocery shops (malligai)', r => r.role === 'shop' && r.kind === 'shop', 'No grocery shops yet.'),
+  Hotels: partnerPage('Hotels', r => r.role === 'shop' && r.kind === 'hotel', 'No hotels yet.'),
+  'Meat and fish': () => Promise.all([partnerPage('Pickup places', r => r.kind === 'pickup', 'No pickup places yet.')().then(x => x[0]), coastalJobs()]),
+  Riders: partnerPage('Riders', r => r.role === 'rider', 'No riders yet.'),
+  Money: () => Promise.all([
+    block('Who to pay, who to collect from', async () => (await slick('admin_money')).partners, rows => table(['Who', 'Slick owes', 'Holds for Slick', 'Last paid', ''], rows, r => [el('div', {}, person(r.name, r.phone), el('small', {}, words(r.role))), rs(r.owed), r.role === 'rider' ? rs(r.holding) : '—', when(r.last_paid), el('div', { className: 'acts' }, r.owed > 0 ? slickPay(r, 'to_partner', 'I paid them', r.owed) : null, r.role === 'rider' && r.holding > 0 ? slickPay(r, 'from_partner', 'I got cash', r.holding) : null)], 'No one yet.')),
+    block('UPI payments to check with the bank', async () => (await slick('admin_money')).upi, rows => table(['Order', 'Amount', 'Rider', 'Delivered', ''], rows, r => ['#' + r.id, rs(r.amount), r.rider || '—', when(r.delivered_at), el('div', { className: 'acts' }, act('It came', 'p', 'Did ' + rs(r.amount) + ' reach the bank?', 'This cannot be changed later.', [], () => slick('admin_upi_check', { p_order: r.id, p_ok: true })), act('Never came', 'd', rs(r.amount) + ' never came?', 'The rider then owes this money. This cannot be changed later.', [], () => slick('admin_upi_check', { p_order: r.id, p_ok: false })))], 'All checked.')),
+  ]),
+};
+function slickPay(r, direction, label, most) {
+  const request = crypto.randomUUID(); // the same entry if the answer is lost and it is sent again
+  return act(label, 'p', label + ': ' + r.name, 'This only writes it down; it does not send money.', [{ label: 'Amount (up to ' + rs(most) + ')', type: 'number', value: String(most) }, { label: 'Note', required: false }], v => slick('admin_record_payment', { p_partner: r.id, p_direction: direction, p_amount: Number(v[0]), p_note: v[1] || null, p_request: request }));
+}
+
+// ---- Coastal
+const STEPS = ['Booked', 'Weighed', 'Cleaning', 'On the way', 'Delivered'];
+const COL = 'id,number,day,slot,name,phone,address,city,estimate,final_bill,fee,gst,pay,pay_status,status,cancelled,kind,lines,created_at';
+const bill = o => o.final_bill === null ? Number(o.estimate) : Number(o.final_bill);
+const COASTAL = {
+  Orders: () => Promise.all([block('Orders', () => read('coastal', 'orders?select=' + COL + '&order=created_at.desc&limit=200'), rows => table(['Order', 'For', 'Status', 'Customer', 'Items', 'Bill', ''], rows, o => [
+    el('div', {}, el('b', {}, '#' + o.number), el('div', {}, el('small', {}, when(o.created_at)))), el('div', {}, o.day, ' ', el('small', {}, words(o.slot) + ' · ' + o.city)), el('div', {}, o.cancelled ? chip('cancelled') : el('span', { className: 'chip ' + (o.status === 4 ? 'g' : 'b') }, STEPS[o.status]), o.pay_status === 'pending' ? el('span', { className: 'chip y' }, 'Not paid') : null),
+    el('div', {}, person(o.name, o.phone), el('small', {}, o.address || '')), el('small', {}, (o.lines || []).map(l => words(l.item) + ' ' + l.kg + ' kg' + (l.cut ? ' (' + l.cut + ')' : '')).join(', ')), el('div', {}, rs(bill(o)), ' ', el('small', {}, o.pay)),
+    // Weighing sets the bill, so step 0 to 1 stays in the Coastal app.
+    !o.cancelled && o.status > 0 && o.status < 4 && !['pending', 'expired'].includes(o.pay_status) ? act('Next: ' + STEPS[o.status + 1], 'p', 'Order #' + o.number + ': ' + STEPS[o.status + 1] + '?', 'The customer sees this at once.', [], () => patch('coastal', 'orders?id=eq.' + encodeURIComponent(o.id) + '&status=eq.' + o.status, { status: o.status + 1 })) : ''], 'No orders yet.'))]),
+  'Prices and stock': () => Promise.all([block('Prices and stock', () => read('coastal', 'today_items?select=city,id,name,price_per_kg,in_stock,frozen&listed=is.true&order=city,id'), rows => table(['Item', 'Town', 'Price per kg', 'Stock', ''], rows, r => [words(r.name || r.id), r.city, rs(r.price_per_kg), el('span', { className: 'chip ' + (r.in_stock ? 'g' : 'r') }, r.in_stock ? 'In stock' : 'Out'), el('div', { className: 'acts' },
+    act('Price', 's', words(r.name || r.id) + ', ' + r.city, 'Customers see the new price at once.', [{ label: 'Price per kg (₹50 or more)', type: 'number', value: String(r.price_per_kg) }], v => { const n = Number(v[0]); if (!Number.isInteger(n) || n < 50 || n >= 100000) throw new Error('Enter a whole price of ₹50 or more.'); return patch('coastal', 'today_items?city=eq.' + encodeURIComponent(r.city) + '&id=eq.' + encodeURIComponent(r.id), { price_per_kg: n }); }),
+    act(r.in_stock ? 'Out of stock' : 'In stock', 's', words(r.name || r.id) + ': ' + (r.in_stock ? 'out of stock?' : 'in stock?'), '', [], () => patch('coastal', 'today_items?city=eq.' + encodeURIComponent(r.city) + '&id=eq.' + encodeURIComponent(r.id), { in_stock: !r.in_stock })))], 'No items.'))]),
+  Restaurants: () => Promise.all([block('Restaurants', () => read('coastal', 'restaurants?select=user_id,name,gstin,phone,address,status,city,created_at&order=created_at.desc'), rows => table(['Restaurant', 'GSTIN', 'Town', 'Status', ''], rows, r => [el('div', {}, person(r.name, r.phone), el('small', {}, r.address)), r.gstin || '—', r.city, chip(r.status), el('div', { className: 'acts' }, r.status !== 'approved' ? act('Approve', 'p', 'Approve ' + r.name + '?', '', [], () => patch('coastal', 'restaurants?user_id=eq.' + r.user_id, { status: 'approved' })) : null, r.status !== 'rejected' ? act('Reject', 'd', 'Reject ' + r.name + '?', '', [], () => patch('coastal', 'restaurants?user_id=eq.' + r.user_id, { status: 'rejected' })) : null)], 'No restaurants yet.'))]),
+  Waitlist: () => Promise.all([block('People outside the delivery area', () => read('coastal', 'waitlist?select=phone,km,created_at&order=created_at.desc'), rows => table(['Phone', 'Distance', 'When'], rows, r => [person('', r.phone), r.km ? r.km + ' km' : '—', when(r.created_at)], 'Nobody yet.'))]),
+  Admins: () => Promise.all([block('Coastal admin numbers', () => read('coastal', 'admin_phones?select=*'), rows => table(['Number', 'Town'], rows, r => [r.phone, r.city || 'All towns'], 'None.'))]),
+};
+
+// ---- everything together
+const link = (title, href) => el('a', { className: 'tile', href, target: '_blank', rel: 'noopener' }, el('b', {}, title), 'Open');
+const HOME = { Today: () => Promise.all([
+  block('Vazhi', () => rpc('admin_dashboard'), d => { const t = d.days[d.days.length - 1], w = Object.values(d.todo).reduce((a, n) => a + Number(n), 0); return tiles([['New users today', t.users], ['Parcels today', t.parcels], ['Auto rides today', t.rides], ['Payments today', rs(t.parcel_money)], ['Waiting for you', w]]); }),
+  block('Slick', () => slick('admin_summary', { p_from: dayOf(0), p_to: dayOf(0) }), d => tiles([['Orders today', d.totals.orders], ['Delivered', d.totals.delivered], ['Customers paid', rs(d.totals.customer)], ['Slick kept', rs(d.totals.profit)]])),
+  block('Coastal', () => read('coastal', 'orders?select=estimate,final_bill,cancelled,status,pay_status&cancelled=is.false&day=eq.' + dayOf(0)), all => { const rows = all.filter(o => !['pending', 'expired'].includes(o.pay_status)); return tiles([['Orders for today', rows.length], ['Delivered', rows.filter(o => o.status === 4).length], ['Bills', rs(rows.reduce((a, o) => a + bill(o), 0))]]); }),
+]) };
+const GROUPS = {
+  Home: HOME, Vazhi: VAZHI, Slick: SLICK, 'Slick Partner': PARTNER, Coastal: COASTAL,
+  'Slick + Coastal': { Deliveries: () => Promise.all([coastalJobs()]) },
+  Aarva: { About: async () => [card('Aarva', el('p', {}, 'Aarva has no server. Each person’s records stay on their own phone, so there are no users or orders to show here. Installs, ratings and subscriptions are in Play Console.'), el('div', { className: 'tiles' }, link('Play Console', 'https://play.google.com/console'), link('Case study', 'https://theacapital.in/work/aarva/')))] },
+  Celestia: { About: async () => [card('Celestia', el('p', {}, 'Birth details stay on each person’s phone. Logins are in Firebase; installs and subscriptions are in Play Console.'), el('div', { className: 'tiles' }, link('Firebase users', 'https://console.firebase.google.com/project/celestia-d10ad/authentication/users'), link('Play Console', 'https://play.google.com/console')))] },
+  Websites: { Links: async () => [card('Websites', el('div', { className: 'tiles' }, link('theacapital.in', 'https://theacapital.in/'), link('Coastal', 'https://coastalcompany.in/'), link('Brammahs', 'https://brammahsdigital.com/')))] },
+  Vault: { Passwords: () => vaultPage() },
+};
+
+// ---- vault: encrypted in this browser; the server only keeps scrambled text
+let vault = null, vaultTimer = 0; // { version, items, pass, idToken }
+const b64 = u => { let t = ''; u.forEach(c => { t += String.fromCharCode(c); }); return btoa(t); };
+const un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function vaultKey(pass, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(items, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await vaultKey(pass, salt), new TextEncoder().encode(JSON.stringify(items)));
+  return JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(data)) });
+}
+async function unseal(text, pass) {
+  const o = JSON.parse(text);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(o.iv) }, await vaultKey(pass, un64(o.salt)), un64(o.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+const superCall = (app, body) => http(app, '/functions/v1/super-login', body);
+function lockVault() { vault = null; clearTimeout(vaultTimer); if (group === 'Vault') show(); }
+async function saveVault(items) {
+  let r;
+  const data = await seal(items, vault.pass);
+  try { r = await superCall('vazhi', { action: 'vault_put', idToken: vault.idToken, version: vault.version, data }); }
+  catch (e) { if (e.message === 'code_too_old') throw new Error('Not saved. The code is too old: lock the vault and open it again.'); throw e; }
+  vault.version = r.version; vault.items = items;
+}
+async function vaultPage() {
+  if (!vault) return [card('Vault', el('p', {}, 'Passwords and keys. Opening it needs a new SMS code and your vault passphrase. It locks by itself after 5 minutes.'), el('p', { className: 'note' }, 'The passphrase is never sent anywhere. If you forget it, nobody can open the vault, so keep it written down at home.'), el('button', { className: 'btn p', on: { click: openVault } }, 'Open the vault'))];
+  const fields = x => [{ label: 'App (Vazhi, Slick, …)', value: x.app }, { label: 'What (Supabase, Firebase, Git, …)', value: x.what }, { label: 'User name or ID', value: x.user, required: false }, { label: 'Password or key', value: x.secret, type: 'password' }, { label: 'Note', value: x.note, required: false }];
+  const from = v => ({ app: v[0], what: v[1], user: v[2], secret: v[3], note: v[4] });
+  return [card('Vault', el('div', { className: 'row' }, act('Add', 'p', 'Add to the vault', '', fields({}), v => saveVault([...vault.items, from(v)])), el('button', { className: 'btn sm s', on: { click: lockVault } }, 'Lock')),
+    table(['App', 'What', 'User', 'Secret', 'Note', ''], vault.items.map((x, i) => [x, i]), ([x, i]) => {
+      const box = el('code', {}, '••••••••');
+      return [x.app, x.what, x.user || '—', el('div', { className: 'acts' }, box, el('button', { className: 'btn sm s', on: { click: e => { const on = box.textContent.startsWith('•'); box.textContent = on ? x.secret : '••••••••'; e.target.textContent = on ? 'Hide' : 'Show'; } } }, 'Show'), el('button', { className: 'btn sm s', on: { click: () => navigator.clipboard.writeText(x.secret).then(() => toast('Copied'), () => toast('Could not copy', true)) } }, 'Copy')), x.note || '',
+        el('div', { className: 'acts' }, act('Edit', 's', 'Edit', '', fields(x), v => saveVault(vault.items.map((y, n) => n === i ? from(v) : y))), act('Delete', 'd', 'Delete ' + x.app + ' ' + x.what + '?', '', [], () => saveVault(vault.items.filter((y, n) => n !== i))))];
+    }, 'Nothing saved yet.'))];
+}
+async function openVault() {
+  try {
+    const n = await ask('Open the vault', 'We send a new code to your mobile.', [{ label: 'Mobile number', type: 'tel' }], 'Send code');
+    if (!n) return;
+    const check = await sendCode(n[0]);
+    const c = await ask('Enter the code', '', [{ label: 'SMS code' }, { label: 'Vault passphrase (12 letters or more)', type: 'password', min: 12 }], 'Open');
+    if (!c) return;
+    const idToken = await check(c[0]);
+    const got = await superCall('vazhi', { action: 'vault_get', idToken });
+    let items = [];
+    if (got.data) {
+      try { items = await unseal(got.data, c[1]); } catch (e) { throw new Error('Wrong passphrase.'); }
+    } else {
+      const again = await ask('New vault', 'Type the passphrase once more. Nobody can recover it for you.', [{ label: 'Vault passphrase', type: 'password' }], 'Make the vault');
+      if (!again) return;
+      if (again[0] !== c[1]) throw new Error('The two passphrases are not the same.');
+    }
+    vault = { version: got.version, items, pass: c[1], idToken };
+    clearTimeout(vaultTimer); vaultTimer = setTimeout(lockVault, 5 * 60 * 1000);
+    show();
+  } catch (e) { toast(explain(e), true); }
+}
+
 // ---- moving around
-let page = 'Overview', turn = 0;
-function go(name) { page = name; history.replaceState(null, '', '#' + encodeURIComponent(name)); show(); }
+let group = 'Home', page = 'Today', turn = 0;
+function goTo(g, p) { group = g; page = p || Object.keys(GROUPS[g])[0]; history.replaceState(null, '', '#' + encodeURIComponent(group + '/' + page)); show(); }
+const go = p => goTo(group, p);
+const tabs = (names, now, pick) => names.map(n => { const b = el('button', { className: n === now ? 'on' : '', on: { click: () => pick(n) } }, n); if (n === now) b.setAttribute('aria-current', 'page'); return b; });
 async function show() {
   const mine = ++turn;
-  q('#csv').hidden = page !== 'Auditor report';
-  q('#nav').replaceChildren(...Object.keys(PAGES).map(n => { const b = el('button', { className: n === page ? 'on' : '', on: { click: () => go(n) } }, n); if (n === page) b.setAttribute('aria-current', 'page'); return b; }));
+  q('#csv').hidden = !(group === 'Vazhi' && page === 'Auditor report');
+  q('#apps').replaceChildren(...tabs(Object.keys(GROUPS), group, g => goTo(g)));
+  const subs = Object.keys(GROUPS[group]);
+  q('#nav').hidden = subs.length < 2;
+  q('#nav').replaceChildren(...tabs(subs, page, go));
   q('#view').replaceChildren(el('p', { className: 'empty' }, 'Loading…'));
   let parts;
-  try { parts = await PAGES[page](); } catch (e) { parts = [card(page, el('p', { className: 'err' }, explain(e)))]; }
+  try { parts = await GROUPS[group][page](); } catch (e) { parts = [card(page, el('p', { className: 'err' }, explain(e)))]; }
   if (mine === turn) q('#view').replaceChildren(...parts);
 }
-async function start() {
-  const role = await rpc('my_staff_role');
-  if (!role) { const e = new Error('This number is not an admin.'); e.refused = true; throw e; }
-  q('#login').hidden = true; q('#app').hidden = false; q('#logout').hidden = false; q('#who').textContent = words(role);
-  const h = decodeURIComponent(location.hash.slice(1)); if (PAGES[h]) page = h;
+function start() {
+  q('#login').hidden = true; q('#app').hidden = false; q('#logout').hidden = false;
+  const h = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (GROUPS[h[0]] && GROUPS[h[0]][h[1]]) { group = h[0]; page = h[1]; }
   show();
 }
-let phone = '', wait = 0;
-const fail = e => { q('#lerr').textContent = e.status === 429 ? 'Too many tries. Wait a few minutes.' : e.code === 'otp_expired' ? 'Wrong or old code.' : explain(e); q('#lerr').hidden = false; };
+
+// ---- SMS code (Firebase Phone Auth, loaded only when a code is asked for)
+let fb = null, captcha = null;
+async function sendCode(number) {
+  const d = number.replace(/\D/g, '').slice(-10);
+  if (!/^[6-9]\d{9}$/.test(d)) throw new Error('Enter a 10-digit mobile number.');
+  if (!fb) {
+    const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    const [a, m] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js')]);
+    const app = a.initializeApp({ apiKey: 'AIzaSyAN41LhEyl8p4YqXHWIQFmCtdVgqQjr3Ug', authDomain: 'coastal-company.firebaseapp.com', projectId: 'coastal-company', appId: '1:465390599399:web:9ed93f70c2c8de0d8cb642' });
+    fb = { m, auth: m.initializeAuth(app, { persistence: m.inMemoryPersistence }) };
+  }
+  if (captcha) captcha.clear();
+  const spot = el('div'); q('#captcha').replaceChildren(spot);
+  captcha = new fb.m.RecaptchaVerifier(fb.auth, spot, { size: 'invisible' });
+  const sent = await fb.m.signInWithPhoneNumber(fb.auth, '+91' + d, captcha);
+  return async code => {
+    const r = await sent.confirm(code.trim());
+    const t = await r.user.getIdToken();
+    await fb.m.signOut(fb.auth);
+    return t;
+  };
+}
+const FIRE = { 'auth/invalid-verification-code': 'Wrong code.', 'auth/code-expired': 'The code is too old. Ask for a new one.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes.', 'auth/unauthorized-domain': 'This website is not allowed to send codes yet.', 'auth/invalid-app-credential': 'This website is not allowed to send codes yet.' };
+
+let check = null;
+const fail = e => { q('#lerr').textContent = explain(e); q('#lerr').hidden = false; };
 q('#lf').addEventListener('submit', async e => {
   e.preventDefault(); q('#lerr').hidden = true; q('#lb').disabled = true;
   try {
-    if (!phone) {
-      const d = q('#lu').value.replace(/\D/g, '').slice(-10);
-      if (!/^[6-9]\d{9}$/.test(d)) throw new Error('Enter a 10-digit mobile number.');
-      if (Date.now() < wait) throw new Error('Wait 30 seconds before asking for another code.');
-      await http('/auth/v1/otp', { phone: '91' + d, create_user: false });
-      wait = Date.now() + 30000; phone = '91' + d;
+    if (!check) {
+      check = await sendCode(q('#lu').value);
       q('#lu').readOnly = true; q('#codebox').hidden = false; q('#lp').required = true; q('#lb').textContent = 'Log in'; q('#lback').hidden = false; q('#lp').focus();
     } else {
-      keep(await http('/auth/v1/verify', { type: 'sms', phone, token: q('#lp').value.trim() }));
-      await start();
+      const idToken = await check(q('#lp').value);
+      const apps = Object.keys(SERVERS).filter(a => SERVERS[a].url);
+      const done = await Promise.allSettled(apps.map(async a => {
+        const r = await superCall(a, { action: 'login', idToken });
+        keep(a, await http(a, '/auth/v1/verify', { type: 'magiclink', token_hash: r.token_hash }));
+      }));
+      done.forEach((r, i) => { if (r.status === 'rejected') problems[apps[i]] = SERVERS[apps[i]].name + ': ' + explain(r.reason); });
+      if (!Object.keys(ses).length) { q('#lback').click(); throw new Error(Object.values(problems).join(' ')); }
+      start();
     }
-  } catch (err) {
-    if (err.refused) { const t = ses && ses.a; keep(null); if (t) http('/auth/v1/logout?scope=local', {}, t).catch(() => {}); }
-    fail(err);
-  } finally { q('#lb').disabled = false; }
+  } catch (err) { fail(err); } finally { q('#lb').disabled = false; }
 });
-q('#lback').addEventListener('click', () => { phone = ''; q('#lu').readOnly = false; q('#codebox').hidden = true; q('#lp').required = false; q('#lp').value = ''; q('#lb').textContent = 'Send code'; q('#lback').hidden = true; q('#lerr').hidden = true; });
+q('#lback').addEventListener('click', () => { check = null; q('#lu').readOnly = false; q('#codebox').hidden = true; q('#lp').required = false; q('#lp').value = ''; q('#lb').textContent = 'Send code'; q('#lback').hidden = true; q('#lerr').hidden = true; });
 q('#logout').addEventListener('click', logout);
 // Log out after 30 minutes without use.
-let idle = 0; const touch = () => { clearTimeout(idle); idle = setTimeout(() => { if (ses) logout(); }, 30 * 60 * 1000); };
+let idle = 0; const touch = () => { clearTimeout(idle); idle = setTimeout(() => { if (Object.keys(ses).length) logout(); }, 30 * 60 * 1000); };
 ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touch)); touch();
-if (ses) start().catch(e => { if (e.refused || e.status === 401) keep(null); fail(e); });
+if (Object.keys(ses).length) start();

@@ -6,7 +6,7 @@
 <title>Admin | Thea Capital</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://nlodfjgwjmmynmzhnwjt.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://www.google.com https://apis.google.com; frame-src https://www.google.com https://recaptcha.google.com https://coastal-company.firebaseapp.com; style-src 'unsafe-inline'; img-src 'self' data: https://www.gstatic.com; connect-src https://nlodfjgwjmmynmzhnwjt.supabase.co https://fofvlgbyzmxgkzrhwobg.supabase.co https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--ink:#0B1220;--paper:#F7F9FC;--card:#fff;--text:#253041;--mut:#5B6475;--line:#DCE1EA;--blue:#2F6BFF;--cyan:#22D3EE}
@@ -74,9 +74,9 @@ footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
 
 [hidden]{display:none!important}
 .bar .wrap{gap:12px}.wrap{max-width:1240px}
-#nav{display:flex;gap:6px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:2}
-#nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:600 14px inherit;font-family:inherit;white-space:nowrap;cursor:pointer;color:var(--text)}
-#nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav#apps,#nav{display:flex;gap:6px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:2}
+nav#apps button,#nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:600 14px inherit;font-family:inherit;white-space:nowrap;cursor:pointer;color:var(--text)}
+nav#apps button.on,#nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .panel{margin-bottom:16px}.panel h2{margin:0 0 12px}
 .scroll{overflow-x:auto}.scroll table{min-width:640px}td{vertical-align:middle}td small{color:var(--mut)}
 .pl{min-width:170px;max-width:290px}
@@ -95,17 +95,20 @@ dialog{border:0;border-radius:16px;padding:22px;width:min(440px,92vw);box-shadow
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;z-index:9;max-width:90vw}.toast.bad{background:#B42318}
 .login{max-width:min(360px,92vw)}
 @media(max-width:720px){.two{grid-template-columns:1fr}.bar small.hide{display:none}}
-@media print{#nav,#csv.no-print,.toast{display:none!important}}
+@media print{nav#apps,#nav,#csv.no-print,.toast{display:none!important}}
+nav#apps{display:flex;grid-template-columns:none;padding-bottom:0}nav#apps button.on{background:var(--blue);border-color:var(--blue)}nav#apps{position:static}code{word-break:break-all}
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap"><div><b>THEA</b> <span>CAPITAL</span> &nbsp;<small>Admin</small></div><div><small class="hide" id="who"></small><button class="out" id="logout" type="button" hidden>Log out</button></div></div></header>
-<div class="login" id="login"><h1>Admin login</h1><p class="sub">Use your Vazhi admin mobile number.</p><form id="lf">
+<div class="login" id="login"><h1>Admin login</h1><p class="sub">One login for all apps. We send a code to your mobile.</p><form id="lf">
 <label>Mobile number<input id="lu" type="tel" inputmode="numeric" autocomplete="tel-national" required></label>
 <label id="codebox" hidden>Code<input id="lp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
 <p class="err" id="lerr" role="alert" hidden></p>
 <button class="btn p" id="lb">Send code</button><button class="btn s" id="lback" type="button" hidden>Change number</button></form></div>
+<div id="captcha"></div>
 <main class="wrap" id="app" hidden>
+<nav id="apps" aria-label="Apps"></nav>
 <nav id="nav" aria-label="Sections"></nav>
 <div id="view"></div>
 <section id="csv" class="no-print-off" hidden>
