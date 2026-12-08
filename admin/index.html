@@ -111,10 +111,10 @@ footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
 <script>
 // ---- Settings: put each app's dashboard address between the quotes. Leave empty until it exists.
 const APPS = [
-  { key: 'slick',   name: 'Slick',         note: 'Grocery and food orders',  icon: '/images/slick/icon-512.png?v=2',   url: '' },
-  { key: 'partner', name: 'Slick Partner', note: 'Shops, restaurants, riders', icon: '/images/partner/icon-512.png?v=2', url: '' },
-  { key: 'vazhi',   name: 'Vazhi',         note: 'Autos and parcels',          icon: '/images/vazhi/vazhi-icon.png', url: '' },
-  { key: 'coastal', name: 'Coastal Company', note: 'Fresh fish orders',        icon: '/images/coastal/icon.png',     url: '' },
+  { key: 'slick',   name: 'Slick',         note: 'Grocery and food orders',  icon: '/images/slick/icon-512.png?v=2',   url: 'https://supabase.com/dashboard/projects' },
+  { key: 'partner', name: 'Slick Partner', note: 'Shops, restaurants, riders', icon: '/images/partner/icon-512.png?v=2', url: 'https://supabase.com/dashboard/projects' },
+  { key: 'vazhi',   name: 'Vazhi',         note: 'Autos and parcels',          icon: '/images/vazhi/vazhi-icon.png', url: 'https://supabase.com/dashboard/projects' },
+  { key: 'coastal', name: 'Coastal Company', note: 'Fresh fish orders',        icon: '/images/coastal/icon.png',     url: 'https://supabase.com/dashboard/projects' },
 ];
 const BUSINESSES = ['Slick', 'Vazhi', 'Coastal Company', 'Website and software services'];
 const OWNER = { name: 'THEA CAPITAL', gstin: '33EIBPS6144C4ZE', address: '1 A, K.P.S Garden, Kolathupalayam 638661, Tamil Nadu', by: 'P. Sabari Prasath, Proprietor' };
@@ -146,7 +146,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 // Apps
 $('#apps').innerHTML = APPS.map(a => `
   <div class="app"><div class="top"><img src="${a.icon}" alt=""><div><b>${esc(a.name)}</b><small>${esc(a.note)}</small></div></div>
-  ${a.url ? `<a class="btn p" href="${esc(a.url)}" target="_blank" rel="noopener">Open dashboard</a>`
+  ${a.url ? `<a class="btn p" href="${esc(a.url)}" target="_blank" rel="noopener">Open data (Supabase)</a><a class="btn s" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase</a>`
           : `<span class="btn" aria-disabled="true">Dashboard link not added yet</span>`}</div>`).join('');
 
 // Report controls
