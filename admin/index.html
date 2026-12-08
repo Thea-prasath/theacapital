@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Thea Capital</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#0B1220;--paper:#F7F9FC;--card:#fff;--text:#253041;--mut:#5B6475;--line:#DCE1EA;--blue:#2F6BFF;--cyan:#22D3EE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:15px/1.6 Inter,"Noto Sans Tamil",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.bar{background:var(--ink);color:#fff}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.bar b{font-weight:700;letter-spacing:.04em}.bar span{font-weight:300;letter-spacing:.04em}
+.bar small{color:#8FA0B8;font-size:13px}
+h1{font-size:22px;margin:28px 0 4px;color:var(--ink)}
+h2{font-size:17px;margin:34px 0 12px;color:var(--ink)}
+.sub{color:var(--mut);margin:0}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.app .top{display:flex;align-items:center;gap:12px}
+.app img{width:44px;height:44px;border-radius:11px;object-fit:cover}
+.app b{display:block;color:var(--ink);font-size:15.5px}
+.app small{color:var(--mut);font-size:13px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:9px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;text-decoration:none;text-align:center}
+.btn.p{background:var(--blue);color:#fff}.btn.p:hover{background:#2358DB}
+.btn.s{background:#EEF2F8;color:var(--ink)}
+.btn[aria-disabled=true]{background:#EEF2F8;color:#8A93A3;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+select,input[type=month],input[type=file]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.cols{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13.5px}
+.cols label{flex-direction:row;align-items:center;font-weight:500;color:var(--text)}
+.cols .tot{color:var(--blue)}
+.err{color:#B42318;font-weight:600}
+/* report */
+#report{margin-top:18px}
+.rep-hd{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
+.rep-hd h3{margin:0;font-size:18px;color:var(--ink)}
+.rep-hd p{margin:2px 0;font-size:13px;color:var(--mut)}
+.rep-hd .r{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#F1F4F9;color:var(--ink)}
+td.k{white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;background:#F7F9FC}
+.sign{display:flex;justify-content:space-between;margin-top:36px;font-size:13px}
+.sign div{min-width:240px;border-top:1px solid #8A93A3;padding-top:6px}
+.empty{color:var(--mut);font-size:14px}
+footer{color:var(--mut);font-size:12.5px;margin:40px 0 30px}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt}
+  .bar,.no-print,footer{display:none!important}
+  .panel{border:0;padding:0}
+  .wrap{max-width:none;padding:0}
+  #report{margin:0}
+  th{background:#EEE!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr{break-inside:avoid}
+  thead{display:table-header-group}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><div><b>THEA</b> <span>CAPITAL</span> &nbsp;<small>Admin</small></div><small>Private page. Do not share the link.</small></div></header>
+
+<main class="wrap">
+<section class="no-print">
+<h1>Admin panel</h1>
+<p class="sub">Open each app's own dashboard, or make a sales report for the auditor.</p>
+
+<h2>Apps</h2>
+<div class="apps" id="apps"></div>
+</section>
+
+<section>
+<h2 class="no-print">Sales report for the auditor</h2>
+<div class="panel">
+ <div class="no-print">
+  <div class="row">
+   <label>Business<select id="biz"></select></label>
+   <label>Month<input type="month" id="month"></label>
+   <label>Sales file (CSV)<input type="file" id="file" accept=".csv,text/csv"></label>
+   <button class="btn p" id="print" type="button" disabled>Print / Save as PDF</button>
+  </div>
+  <p class="note">Download the month's orders as a CSV file from the app's dashboard (or open them in Excel and use <i>Save As → CSV</i>), then choose it here. The file is read only inside this browser; it is not uploaded anywhere.</p>
+  <p class="note err" id="err" hidden></p>
+  <div id="colbox" hidden>
+   <p class="note"><b>Columns to show</b> (phone numbers and addresses are left out by default; the auditor does not need them). Ticked <span class="tot">Total</span> columns are added up at the bottom.</p>
+   <div class="cols" id="cols"></div>
+  </div>
+ </div>
+ <div id="report"><p class="empty no-print">Choose a business, a month and a sales file to see the report here.</p></div>
+</div>
+</section>
+
+<footer>THEA CAPITAL · GSTIN 33EIBPS6144C4ZE · 1 A, K.P.S Garden, Kolathupalayam 638661, Tamil Nadu</footer>
+</main>
+
+<script>
+// ---- Settings: put each app's dashboard address between the quotes. Leave empty until it exists.
+const APPS = [
+  { key: 'slick',   name: 'Slick',         note: 'Grocery and food orders',  icon: '/images/slick/icon-512.png',   url: '' },
+  { key: 'partner', name: 'Slick Partner', note: 'Shops, restaurants, riders', icon: '/images/partner/icon-512.png', url: '' },
+  { key: 'vazhi',   name: 'Vazhi',         note: 'Autos and parcels',          icon: '/images/vazhi/vazhi-icon.png', url: '' },
+  { key: 'coastal', name: 'Coastal Company', note: 'Fresh fish orders',        icon: '/images/coastal/icon.png',     url: '' },
+];
+const BUSINESSES = ['Slick', 'Vazhi', 'Coastal Company', 'Website and software services'];
+const OWNER = { name: 'THEA CAPITAL', gstin: '33EIBPS6144C4ZE', address: '1 A, K.P.S Garden, Kolathupalayam 638661, Tamil Nadu', by: 'P. Sabari Prasath, Proprietor' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Apps
+$('#apps').innerHTML = APPS.map(a => `
+  <div class="app"><div class="top"><img src="${a.icon}" alt=""><div><b>${esc(a.name)}</b><small>${esc(a.note)}</small></div></div>
+  ${a.url ? `<a class="btn p" href="${esc(a.url)}" target="_blank" rel="noopener">Open dashboard</a>`
+          : `<span class="btn" aria-disabled="true">Dashboard link not added yet</span>`}</div>`).join('');
+
+// Report controls
+$('#biz').innerHTML = BUSINESSES.map(b => `<option>${esc(b)}</option>`).join('');
+const now = new Date(); now.setMonth(now.getMonth() - 1);
+$('#month').value = now.toISOString().slice(0, 7);
+
+let head = [], rows = [], show = [], total = [], dateCol = -1;
+
+function parseCSV(text) {
+  const out = []; let row = [], f = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some(x => x.trim() !== '')) out.push(row); row = []; }
+    else f += c;
+  }
+  row.push(f); if (row.some(x => x.trim() !== '')) out.push(row);
+  return out;
+}
+const num = v => { const s = String(v).replace(/[₹,\s]/g, '').replace(/^Rs\.?/i, ''); return s !== '' && isFinite(s) ? Number(s) : null; };
+function toDate(v) {
+  v = String(v).trim(); let m;
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], m[2] - 1, +m[3]);
+  if ((m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/))) return new Date(+(m[3].length === 2 ? '20' + m[3] : m[3]), m[2] - 1, +m[1]);
+  const d = new Date(v); return isNaN(d) ? null : d;
+}
+const money = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+$('#file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const all = parseCSV(r.result);
+    $('#err').hidden = true;
+    if (all.length < 2) { $('#err').textContent = 'This file has no rows. Check that it is a CSV file with a heading row.'; $('#err').hidden = false; return; }
+    head = all[0].map(h => h.trim()); rows = all.slice(1);
+    dateCol = head.findIndex(h => /date|time|created/i.test(h));
+    show = head.map(h => !/phone|mobile|address|email|lat|lng|longitude|latitude|token|otp/i.test(h));
+    total = head.map((h, i) => /amount|total|price|value|gst|tax|commission|fee|fare|subtotal|₹/i.test(h)
+                                && rows.some(rw => num(rw[i]) !== null));
+    drawCols(); draw();
+  };
+  r.readAsText(f);
+});
+['#biz', '#month'].forEach(s => $(s).addEventListener('change', draw));
+
+function drawCols() {
+  $('#colbox').hidden = false;
+  $('#cols').innerHTML = head.map((h, i) => `<span><label><input type="checkbox" data-s="${i}" ${show[i] ? 'checked' : ''}> ${esc(h || '(no name)')}</label>
+    <label class="tot"><input type="checkbox" data-t="${i}" ${total[i] ? 'checked' : ''}> Total</label></span>`).join('');
+  $('#cols').querySelectorAll('input').forEach(x => x.addEventListener('change', () => {
+    if (x.dataset.s !== undefined) show[x.dataset.s] = x.checked; else total[x.dataset.t] = x.checked; draw();
+  }));
+}
+
+function draw() {
+  if (!head.length) return;
+  const [y, m] = $('#month').value.split('-').map(Number);
+  let list = rows, skipped = 0;
+  if (dateCol >= 0 && y) {
+    list = rows.filter(rw => { const d = toDate(rw[dateCol]); if (!d) { skipped++; return false; } return d.getFullYear() === y && d.getMonth() + 1 === m; });
+  }
+  const cols = head.map((h, i) => i).filter(i => show[i]);
+  const sums = {}; cols.filter(i => total[i]).forEach(i => sums[i] = list.reduce((a, rw) => a + (num(rw[i]) || 0), 0));
+  const monthName = y ? new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' }) : '';
+  const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  $('#report').innerHTML = `
+   <div class="rep-hd"><div><h3>Sales register: ${esc($('#biz').value)}</h3><p>Period: ${esc(monthName)}${dateCol < 0 ? ' (the file has no date column, so every row is shown)' : ''}</p><p>Orders: ${list.length}</p></div>
+   <div class="r"><p><b>${OWNER.name}</b></p><p>GSTIN ${OWNER.gstin}</p><p>${OWNER.address}</p><p>Printed on ${today}</p></div></div>
+   <table><thead><tr><th class="n">#</th>${cols.map(i => `<th class="${total[i] ? 'n' : ''}">${esc(head[i])}</th>`).join('')}</tr></thead>
+   <tbody>${list.length ? list.map((rw, k) => `<tr><td class="n">${k + 1}</td>${cols.map(i => total[i] && num(rw[i]) !== null
+        ? `<td class="n">${money(num(rw[i]))}</td>` : `<td${String(rw[i] ?? '').length < 20 ? ' class="k"' : ''}>${esc(rw[i] ?? '')}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="${cols.length + 1}">No orders in this month.</td></tr>`}</tbody>
+   <tfoot><tr><td></td>${cols.map((i, k) => total[i] ? `<td class="n">₹${money(sums[i])}</td>` : `<td>${k === 0 ? 'Total' : ''}</td>`).join('')}</tr></tfoot></table>
+   ${skipped ? `<p class="note no-print err">${skipped} row(s) were left out because their date could not be read.</p>` : ''}
+   <div class="sign"><div>Prepared by: ${OWNER.by}</div><div>Signature</div></div>`;
+  $('#print').disabled = false;
+}
+$('#print').addEventListener('click', () => {
+  const t = document.title; document.title = `Sales-${$('#biz').value.replace(/\s+/g, '-')}-${$('#month').value}`;
+  window.print(); document.title = t;
+});
+</script>
+</body>
+</html>
