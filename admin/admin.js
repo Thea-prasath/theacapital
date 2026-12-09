@@ -74,7 +74,7 @@ async function logout() {
   await Promise.allSettled(Object.keys(old).map(a => http(a, '/auth/v1/logout?scope=local', {}, old[a].a)));
   location.reload();
 }
-const MESSAGES = { not_approved_driver: 'This number is not an approved auto driver.', point_not_found: 'That handover point is not there any more.',
+const MESSAGES = { expense_invalid: 'Give a date, what it was for and an amount above zero.', not_approved_driver: 'This number is not an approved auto driver.', point_not_found: 'That handover point is not there any more.',
   'not allowed': 'This account is not a Slick admin.',
   not_configured: 'This app’s server is not set up yet.',
   owner_account_mismatch: 'The owner account is not set up on this app yet.',
@@ -225,6 +225,10 @@ const VAZHI = {
         act('Not true', 's', 'Close as not true?', 'The carrier keeps the earning.', [NOTE], v => rpc('admin_close_claim', { p_report_id: r.report_id, p_confirmed: false, p_note: v[0] })))], 'No open claims.')),
   ]),
   Money: () => Promise.all([
+    block('Expenses in ' + st.month, () => rpc('admin_expenses_of', { p_month: st.month + '-01' }), rows => el('div', {},
+      el('div', { className: 'row' }, el('b', {}, 'Total: ' + rs(rows.reduce((a, r) => a + Number(r.amount), 0))),
+        act('Add expense', 'p', 'Add an expense', 'SMS, server, ads, salary, anything Vazhi paid for.', [{ label: 'Date', type: 'date', value: new Date(Date.now() + 198e5).toISOString().slice(0, 10) }, { label: 'What for', min: 2 }, { label: 'Amount (₹)', type: 'number', min: 1 }, { label: 'Note', required: false }], v => rpc('admin_add_expense', { p_day: v[0], p_kind: v[1], p_amount: Number(v[2]), p_note: v[3] || null }))),
+      table(['Date', 'What for', 'Amount', 'Note', ''], rows, r => [r.day, r.kind, rs(r.amount), r.note || '—', act('Delete', 'd', 'Delete this expense?', r.kind + ' ' + rs(r.amount), [], () => rpc('admin_delete_expense', { p_id: r.id }))], 'No expenses typed for this month.'))),
     block('Withdrawals to pay', () => rpc('admin_pending_withdrawals'), rows => el('div', {}, rows.length ? el('p', {}, 'Total: ', el('b', {}, rs(rows.reduce((a, r) => a + Number(r.amount), 0)))) : null, table(['Who', 'Amount', 'UPI', 'Asked', ''], rows, r => [person(r.name, r.phone), rs(r.amount), r.payout_upi || '—', when(r.created_at),
       el('div', { className: 'acts' },
         act('I paid it', 'p', 'Mark ' + rs(r.amount) + ' as sent?', 'Send it from your UPI app first. This page does not send money.', [{ label: 'UTR / reference', min: 4 }], v => rpc('admin_settle_withdrawal', { p_id: r.id, p_success: true, p_ref: v[0] })),
@@ -239,12 +243,14 @@ const VAZHI = {
     const KINDS = { parcel_payment: 'Parcel payments received', parcel_refund: 'Refunds to senders', carrier_share: 'Carriers’ and point partners’ share', driver_day_pass: 'Driver day passes charged', credit_topup: 'Fees and credit paid by users', claim_paid: 'Lost or damaged claims paid' };
     try {
       const rows = await rpc('admin_sales', { p_month: st.month + '-01' });
+      let spent = 0; try { spent = (await rpc('admin_expenses_of', { p_month: st.month + '-01' })).reduce((a, r) => a + Number(r.amount), 0); } catch (e) { spent = 0; }
       const name = new Date(st.month + '-15').toLocaleString('en-IN', { month: 'long', year: 'numeric' });
       const by = Object.keys(KINDS).map(k => [KINDS[k], rows.filter(r => r.kind === k)]);
       const cell = v => '"' + String(v === null || v === undefined ? '' : v).replace(/^(?=[=+@\t\r])/, "'").replace(/"/g, '""') + '"';
       top.append(el('div', { className: 'rep-hd' }, el('div', {}, el('h3', {}, 'Vazhi, ' + name), el('p', {}, rows.length + ' entries')), el('div', { className: 'r' }, el('p', {}, el('b', {}, 'THEA CAPITAL')), el('p', {}, 'GSTIN 33EIBPS6144C4ZE'), el('p', {}, 'Tamil Nadu, India'))),
         table(['Summary', 'Entries', 'Amount'], by, b => [b[0], String(b[1].length), rs(b[1].reduce((a, r) => a + Number(r.amount), 0))], ''),
         (() => { const tot = k => Math.abs(rows.filter(r => r.kind === k).reduce((a, r) => a + Number(r.amount), 0)); return el('p', {}, el('b', {}, 'Vazhi’s share of parcels this month: ' + rs(tot('parcel_payment') - tot('parcel_refund') - tot('carrier_share'))), el('small', {}, ' (payments − refunds − carriers’ and point partners’ share; before GST, payment fees and SMS)')); })(),
+        (() => { const tot = k => Math.abs(rows.filter(r => r.kind === k).reduce((a, r) => a + Number(r.amount), 0)); const share = tot('parcel_payment') - tot('parcel_refund') - tot('carrier_share'); return el('p', {}, el('b', {}, 'Expenses typed: ' + rs(spent) + '. Left after expenses: ' + rs(share + tot('driver_day_pass') - tot('claim_paid') - spent)), el('small', {}, ' (Vazhi’s parcel share + day passes charged − claims paid − expenses; before GST)')); })(),
         el('p', { className: 'note' }, 'Day passes are what drivers were charged; “Fees and credit paid by users” is when that money came in. Do not add the two together. Your auditor decides the GST.'),
         el('div', { className: 'row no-print' },
           el('button', { className: 'btn p', on: { click: () => window.print() } }, 'Print / Save as PDF'),
