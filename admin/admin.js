@@ -74,7 +74,7 @@ async function logout() {
   await Promise.allSettled(Object.keys(old).map(a => http(a, '/auth/v1/logout?scope=local', {}, old[a].a)));
   location.reload();
 }
-const MESSAGES = {
+const MESSAGES = { not_approved_driver: 'This number is not an approved auto driver.', point_not_found: 'That handover point is not there any more.',
   'not allowed': 'This account is not a Slick admin.',
   not_configured: 'This app’s server is not set up yet.',
   owner_account_mismatch: 'The owner account is not set up on this app yet.',
@@ -192,6 +192,13 @@ const VAZHI = {
       el('div', { className: 'acts' },
         act('Delivered', 'p', 'Close as delivered?', 'The carrier is paid. Call both people first.', [NOTE], v => rpc('admin_close_parcel', { p_parcel_id: r.parcel_id, p_outcome: 'delivered', p_note: v[0] })),
         act('Refund', 'd', 'Close and refund the sender?', 'The sender gets the full price back. This cannot be undone.', [NOTE], v => rpc('admin_close_parcel', { p_parcel_id: r.parcel_id, p_outcome: 'refund', p_note: v[0] })))], 'No late parcels.')),
+    block('Parcels waiting at Vazhi points', () => rpc('admin_point_parcels'), rows => table(['At the point since', 'Point', 'Parcel', 'Partner', 'Receiver'], rows, r => [el('div', {}, when(r.received_at), r.overdue ? el('span', { className: 'chip r' }, 'Over 24 hours') : null), r.point_name, r.description, person(r.partner_name, r.partner_phone), person(r.receiver_name, r.receiver_phone)], 'No parcels are waiting at points.')),
+    block('Point partners', () => rpc('admin_point_partners'), rows => table(['Point', 'Partner', 'Auto', 'Status', 'Passes last month', 'Parcels given', ''], rows, r => [r.point_name, person(r.name, r.phone), r.vehicle_no || '—',
+      el('div', {}, el('span', { className: 'chip ' + (r.active && r.eligible ? 'g' : 'y') }, r.active ? (r.eligible ? 'Partner' : 'Not eligible this month') : 'Removed'), r.at_stand ? el('span', { className: 'chip b' }, 'At the stand') : null),
+      String(r.pass_days), String(r.given),
+      r.active ? act('Remove', 'd', 'Remove ' + r.name + ' as a point partner?', 'They can no longer receive parcels at the point.', [], () => rpc('admin_set_point_partner', { p_phone: r.phone, p_point_id: null, p_on: false })) : ''], 'No point partners yet.')),
+    block('Handover points', () => rpc('admin_handover_points'), rows => table(['Town', 'Point', 'Status', ''], rows, r => [r.town, r.name, el('span', { className: 'chip ' + (r.active ? 'g' : 'y') }, r.active ? 'On' : 'Off'),
+      r.active ? act('Add partner', 'p', 'Add a partner at ' + r.name, 'Only an approved auto driver. The partner earns ₹10 for each parcel given to a receiver. Free for the first two months; after that it needs 20 day passes in the month before.', [{ label: 'Auto driver’s mobile number', min: 10 }], v => rpc('admin_set_point_partner', { p_phone: v[0], p_point_id: r.id, p_on: true })) : ''], 'No handover points.')),
     block('All parcels', () => rpc('admin_parcels', { p_status: st.parcels.status || null, p_query: st.parcels.query || '' }), rows => el('div', {}, filters(st.parcels, ['open', 'accepted', 'picked_up', 'delivered', 'returned', 'cancelled', 'rejected'], 'Name, phone or place'),
       table(['Booked', 'Status', 'Parcel', 'Sender', 'Carrier', 'Price', 'Delivered'], rows, r => [when(r.created_at), chip(r.status), el('div', {}, place(r), el('small', {}, words(r.category) + ': ' + r.description)), person(r.sender_name, r.sender_phone), r.carrier_id ? person(r.carrier_name, r.carrier_phone) : '—', el('div', {}, rs(r.price), ' ', el('small', {}, words(r.pay_status))), when(r.delivered_at)], 'No parcels found.'),
       el('p', { className: 'note' }, 'Shows the newest 200.'))),
@@ -201,6 +208,7 @@ const VAZHI = {
       r.status === 'searching' ? '' : el('div', { className: 'acts' },
         act('Finished', 'p', 'Close as finished?', '', [NOTE], v => rpc('admin_close_ride', { p_request_id: r.id, p_outcome: 'completed', p_note: v[0] })),
         act('Cancel ride', 'd', 'Cancel this ride?', 'Nobody gets a strike.', [NOTE], v => rpc('admin_close_ride', { p_request_id: r.id, p_outcome: 'cancelled', p_note: v[0] })))], 'No rides right now.')),
+    block('Asked for autos outside the 20 km area', () => rpc('admin_auto_area_requests'), rows => table(['When', 'Who', 'Place', 'From Dharapuram bus stand'], rows, r => [when(r.created_at), person(r.name, r.phone), el('div', {}, r.place || '—', ' ', el('a', { href: 'https://www.google.com/maps?q=' + r.lat + ',' + r.lng, target: '_blank', rel: 'noopener' }, 'map')), Number(r.km).toFixed(1) + ' km'], 'Nobody has asked yet.')),
     block('All rides', () => rpc('admin_rides', { p_status: st.rides.status || null, p_query: st.rides.query || '' }), rows => el('div', {}, filters(st.rides, ['scheduled', 'searching', 'accepted', 'arrived', 'completed', 'cancelled', 'no_driver'], 'Name, phone, auto or place'),
       table(['Asked', 'Status', 'Route', 'Rider', 'Driver', 'Finished'], rows, r => [el('div', {}, when(r.created_at), r.scheduled_for ? el('small', {}, ' for ' + when(r.scheduled_for)) : null), el('div', {}, chip(r.status), r.cancel_reason ? el('small', {}, words(r.cancel_reason)) : null), place(r), person(r.rider_name, r.rider_phone), r.driver_id ? el('div', {}, person(r.driver_name, r.driver_phone), el('small', {}, r.vehicle_no || '')) : '—', when(r.completed_at)], 'No rides found.'),
       el('p', { className: 'note' }, 'Shows the newest 200.'))),
@@ -228,7 +236,7 @@ const VAZHI = {
   'Auditor report': async () => {
     const m = el('input', { type: 'month', value: st.month, on: { change: e => { if (e.target.value) { st.month = e.target.value; show(); } } } });
     const top = card('Vazhi: month report', el('div', { className: 'row no-print' }, el('label', {}, 'Month', m)));
-    const KINDS = { parcel_payment: 'Parcel payments received', parcel_refund: 'Refunds to senders', carrier_share: 'Carriers’ share', driver_day_pass: 'Driver day passes charged', credit_topup: 'Fees and credit paid by users', claim_paid: 'Lost or damaged claims paid' };
+    const KINDS = { parcel_payment: 'Parcel payments received', parcel_refund: 'Refunds to senders', carrier_share: 'Carriers’ and point partners’ share', driver_day_pass: 'Driver day passes charged', credit_topup: 'Fees and credit paid by users', claim_paid: 'Lost or damaged claims paid' };
     try {
       const rows = await rpc('admin_sales', { p_month: st.month + '-01' });
       const name = new Date(st.month + '-15').toLocaleString('en-IN', { month: 'long', year: 'numeric' });
@@ -236,6 +244,7 @@ const VAZHI = {
       const cell = v => '"' + String(v === null || v === undefined ? '' : v).replace(/^(?=[=+@\t\r])/, "'").replace(/"/g, '""') + '"';
       top.append(el('div', { className: 'rep-hd' }, el('div', {}, el('h3', {}, 'Vazhi, ' + name), el('p', {}, rows.length + ' entries')), el('div', { className: 'r' }, el('p', {}, el('b', {}, 'THEA CAPITAL')), el('p', {}, 'GSTIN 33EIBPS6144C4ZE'), el('p', {}, 'Tamil Nadu, India'))),
         table(['Summary', 'Entries', 'Amount'], by, b => [b[0], String(b[1].length), rs(b[1].reduce((a, r) => a + Number(r.amount), 0))], ''),
+        (() => { const tot = k => Math.abs(rows.filter(r => r.kind === k).reduce((a, r) => a + Number(r.amount), 0)); return el('p', {}, el('b', {}, 'Vazhi’s share of parcels this month: ' + rs(tot('parcel_payment') - tot('parcel_refund') - tot('carrier_share'))), el('small', {}, ' (payments − refunds − carriers’ and point partners’ share; before GST, payment fees and SMS)')); })(),
         el('p', { className: 'note' }, 'Day passes are what drivers were charged; “Fees and credit paid by users” is when that money came in. Do not add the two together. Your auditor decides the GST.'),
         el('div', { className: 'row no-print' },
           el('button', { className: 'btn p', on: { click: () => window.print() } }, 'Print / Save as PDF'),
